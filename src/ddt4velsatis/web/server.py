@@ -64,7 +64,9 @@ class WebServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(self, *args):
+    server: WebServer  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    def log_message(self, format, *args):
         pass
 
     def reply(self, status, body, content_type="application/json"):
@@ -81,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def is_local(self):
         """Refuse other websites that try to reach this server through the browser."""
-        port = self.server.server_address[1]
+        port = self.server.server_port
         hosts = (f"127.0.0.1:{port}", f"localhost:{port}")
         origin = self.headers.get("Origin")
         return self.headers.get("Host") in hosts and (origin is None or origin in ["http://" + h for h in hosts])

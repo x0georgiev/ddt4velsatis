@@ -67,6 +67,7 @@ class KLine:
 
     def _init(self, *commands):
         """True if the control unit answered, None after an error on the line, False for anything else."""
+        answer = ""
         for command in commands:
             answer = " ".join(self.adapter.send(command, 10)).upper()
         return True if "OK" in answer else None if "ERROR" in answer else False

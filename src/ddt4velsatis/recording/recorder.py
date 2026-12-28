@@ -14,7 +14,7 @@ class Recorder:
         self.store, self.interval = store, interval
         self.latest = None
         self.last = None
-        self._state = None
+        self._state = {}
         self._stop = threading.Event()
         self._thread = None
         self._lock = threading.Lock()

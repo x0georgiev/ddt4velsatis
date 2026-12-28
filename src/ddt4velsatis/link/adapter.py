@@ -92,7 +92,7 @@ class Adapter:
         self._lock = threading.Lock()
         self.last_used = time.monotonic()
 
-    def send(self, command, timeout=6):
+    def send(self, command, timeout=6.0):
         """Send one command and return the lines of the answer, without the echo."""
         command = command.replace(" ", "").upper()
         if not (command in SETTINGS or command in SESSION or command in REQUESTS or WITH_ADDRESS.fullmatch(command)):

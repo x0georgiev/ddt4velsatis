@@ -1,5 +1,6 @@
 """What the app reads from a Vel Satis."""
 import re
+from typing import Any, Dict, Tuple
 
 from ddt4velsatis.car.identify import match, read_identity
 from ddt4velsatis.car.labels import FLAG_FAULTS, fault_name, is_stored
@@ -60,7 +61,7 @@ _SIGNALS = (
 )
 
 
-def _table(rows):
+def _table(rows) -> Tuple[Dict[str, Any], ...]:
     return tuple(dict(zip(("key", "label", "unit", "digits", "request", "source", "factor"), row)) for row in rows)
 
 
@@ -144,7 +145,7 @@ class Vehicle:
             values["pedal"] = None if pedal is None else pedal / 100
         found = []
         state = self._raw(ENGINE, "21AC", "Diag vanne EGR", replies["21AC"]) if "21AC" in replies else None
-        values["egr_circuit"] = CIRCUIT.get(state)
+        values["egr_circuit"] = None if state is None else CIRCUIT.get(state)
         if state is not None and state != 3:
             found.append({"signal": "egr_circuit", "text": "Проверете кабелите и клапана"})
         actual, target = values["egr_position"], values["egr_position_target"]
@@ -233,10 +234,11 @@ class Vehicle:
             raise
         except EcuError:
             return self.ecus[address], False, ""  # it answers, but does not say what it is
-        found = match(self.library.index, address, identity) if self.library else None
-        if found is None or found[0] not in {system["file"], *OTHER_FILES.get(address, ())}:
+        library = self.library
+        found = match(library.index, address, identity) if library else None
+        if library is None or found is None or found[0] not in {system["file"], *OTHER_FILES.get(address, ())}:
             return self.ecus[address], False, str(identity)
-        ecu = self.ecus[address] if found[0] == system["file"] else self.library.get(found[0])
+        ecu = self.ecus[address] if found[0] == system["file"] else library.get(found[0])
         return ecu, True, str(identity)
 
     def read_unit(self, address):

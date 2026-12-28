@@ -1,3 +1,6 @@
+# The tests replace parts of the app with stand-ins, which a type checker cannot follow
+# pyright: reportAttributeAccessIssue=false, reportOptionalSubscript=false, reportOptionalMemberAccess=false
+# pyright: reportCallIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportIncompatibleMethodOverride=false
 """Tests of the app. Those that decode data need velsatis.zip, which is not in git."""
 import http.client
 import json

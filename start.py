@@ -2,6 +2,7 @@
 
 Uses only what comes with Python: at this point nothing is installed yet.
 """
+import io
 import os
 import subprocess
 import sys
@@ -37,7 +38,8 @@ def prepare():
 
 def main():
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(errors="replace")
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")
     if sys.version_info < (3, 8):
         sys.exit("Нужен е Python 3.8 или по-нов: https://www.python.org/downloads/")
     if not is_ready():

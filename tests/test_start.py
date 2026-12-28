@@ -1,3 +1,6 @@
+# The tests replace parts of the app with stand-ins, which a type checker cannot follow
+# pyright: reportAttributeAccessIssue=false, reportOptionalSubscript=false, reportOptionalMemberAccess=false
+# pyright: reportCallIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportIncompatibleMethodOverride=false
 """Starting the app: the start file, and a second start while it is running."""
 import re
 import threading

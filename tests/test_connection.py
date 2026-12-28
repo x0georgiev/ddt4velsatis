@@ -1,3 +1,6 @@
+# The tests replace parts of the app with stand-ins, which a type checker cannot follow
+# pyright: reportAttributeAccessIssue=false, reportOptionalSubscript=false, reportOptionalMemberAccess=false
+# pyright: reportCallIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportIncompatibleMethodOverride=false
 """The way to the car: adapter, K-line, identification and every failure in between, without a car."""
 import json
 import socket

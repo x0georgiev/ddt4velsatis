@@ -1,6 +1,7 @@
 """Start the app: python -m ddt4velsatis"""
 import argparse
 import http.client
+import io
 import json
 import sys
 import webbrowser
@@ -27,7 +28,7 @@ def is_running(port):
 
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
-        if stream is not None:  # some Windows consoles have no Cyrillic: show "?" instead of failing
+        if isinstance(stream, io.TextIOWrapper):  # some Windows consoles have no Cyrillic: show "?" instead of failing
             stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="ddt4velsatis",
                                      description="Диагностика за Vel Satis. Започва с демо данни.")

@@ -1,3 +1,6 @@
+# The tests replace parts of the app with stand-ins, which a type checker cannot follow
+# pyright: reportAttributeAccessIssue=false, reportOptionalSubscript=false, reportOptionalMemberAccess=false
+# pyright: reportCallIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportIncompatibleMethodOverride=false
 """The other control units: which are in the car, their faults, and everything they report."""
 import json
 import re
