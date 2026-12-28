@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ddt4allui</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <strong>ddt4allui</strong>
+  <nav aria-label="Страници">
+    <a href="#monitor">Живи данни</a>
+    <a href="#egr">EGR и педал</a>
+    <a href="#wheels">Колела</a>
+    <a href="#faults">Кодове за грешки</a>
+    <a href="#history">Пробег и дюзи</a>
+    <a href="#logs">Записи</a>
+  </nav>
+</header>
+<div class="strip demo">
+  <p>Демо данни, няма свързан автомобил</p>
+  <label>Ситуация <select id="scenario"></select></label>
+</div>
+<div id="recording" class="strip" role="status" hidden></div>
+<p id="problem" class="strip red" role="alert" hidden></p>
+
+<main>
+  <p id="warnings" class="spoken" aria-live="polite"></p>
+  <section id="monitor" hidden>
+    <div class="title">
+      <h1>Живи данни</h1>
+      <form id="record">
+        <label>Запис за <select id="seconds">
+          <option value="60">1 минута</option>
+          <option value="300" selected>5 минути</option>
+          <option value="600">10 минути</option>
+          <option value="1800">30 минути</option>
+          <option value="7200">2 часа</option>
+        </select></label>
+        <button class="primary">Започни запис</button>
+      </form>
+    </div>
+    <div id="monitor-charts"></div>
+    <h2>Други стойности</h2>
+    <div id="readings" class="cells"></div>
+    <h2>Баланс на цилиндрите</h2>
+    <div id="cylinders" class="cells"></div>
+    <p class="note">Корекция на горивото по дюзи в mm³. Сравнявайте цилиндрите на празен ход при загрял двигател.</p>
+  </section>
+
+  <section id="egr" hidden>
+    <div class="title"><h1>EGR и педал на газта</h1></div>
+    <div id="egr-charts"></div>
+    <p class="note">Синьо: действително. Черно: зададено от управляващия блок.</p>
+    <h2>Други стойности</h2>
+    <div id="egr-cells" class="cells"></div>
+    <p class="note">Двете писти на педала трябва да се променят плавно и заедно.</p>
+  </section>
+
+  <section id="wheels" hidden>
+    <div class="title"><h1>Скорост на колелата</h1></div>
+    <div id="wheels-charts"></div>
+    <p class="note">Сравнявайте при каране направо. В завой колелата нормално се въртят с различна скорост.</p>
+  </section>
+
+  <section id="faults" hidden>
+    <div class="title">
+      <h1>Кодове за грешки</h1>
+      <div class="actions">
+        <button id="faults-csv" disabled>Експорт в CSV</button>
+        <button id="read-faults" class="primary">Прочети грешките</button>
+      </div>
+    </div>
+    <p id="faults-status" class="note">Чете грешките, записани в управляващите блокове. Нищо не се изтрива и не се променя.</p>
+    <div id="faults-result"></div>
+  </section>
+
+  <section id="history" hidden>
+    <div class="title">
+      <h1>Пробег и дюзи</h1>
+      <button id="read-history" class="primary">Прочети данните</button>
+    </div>
+    <p id="history-status" class="note">Чете паметта на блока на двигателя. Нищо не се изтрива и не се променя.</p>
+    <div id="history-result"></div>
+  </section>
+
+  <section id="logs" hidden></section>
+</main>
+<dialog id="full" aria-label="Графика"><p id="full-problem" class="red" role="alert" hidden></p></dialog>
+</body>
+</html>

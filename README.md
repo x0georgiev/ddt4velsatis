@@ -259,6 +259,22 @@ alias ddt4all-dev='cd /path/to/ddt4all && source ./venv/bin/activate && python -
 Set-Alias -Name ddt4all -Value "ddt4all"
 ```
 
+## Vel Satis dashboard (demo)
+
+A read-only browser dashboard for the Renault Vel Satis (X73) with the EDC15C diesel ECU:
+live monitoring, EGR and pedal, wheel speeds, fault codes, mileage with faults, injector codes,
+and timed recordings with an automatic analysis. It currently runs on simulated data only and
+does not connect to a car. It needs `ecu.zip`. Its interface is in Bulgarian.
+
+```bash
+python -m ddt4all.dashboard
+```
+
+Recorded logs are kept in `json/dashboard_logs/`.
+
+It opens `http://127.0.0.1:8765/`, reachable from your own computer only. Every request must be
+on the exact list in `src/ddt4all/dashboard/readonly.py`; anything else is refused.
+
 ## Plugin system
 
 Vehicle-specific procedures are provided as Python modules under

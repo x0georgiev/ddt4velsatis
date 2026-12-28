@@ -84,6 +84,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 ddt4all = [
     "resources/*.json",
+    "dashboard/static/*",
     "generated/locales/*/LC_MESSAGES/*.mo",
 ]
 
