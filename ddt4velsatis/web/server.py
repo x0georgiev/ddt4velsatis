@@ -28,6 +28,7 @@ FILES = {
     "/language.js": ("language.js", "text/javascript"),
     "/english.js": ("english.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
+    "/logo.svg": ("logo.svg", "image/svg+xml"),
 }
 MAX_BODY = 4096
 MAX_SECONDS = 2 * 60 * 60

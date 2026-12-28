@@ -1,3 +1,5 @@
+<p align="center"><img src="ddt4velsatis/web/static/car.svg" width="420" alt="Cartoon of a Renault Vel Satis from the front"></p>
+
 # ddt4velsatis
 
 Diagnostics for one car: a Renault Vel Satis (X73), 2003, 2.2 dCi, 150 PS. It opens in the browser, in
