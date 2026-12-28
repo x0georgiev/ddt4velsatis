@@ -229,6 +229,7 @@ def test_a_silent_unit(car):
 
 def test_through_the_server(ecus, library, tmp_path):
     connection = Connection(ecus, library, DemoTransport(ecus), Settings(tmp_path / "s.json"), tmp_path / "log")
+    connection.disconnect("demo")
     server = WebServer(0, connection, LogStore(tmp_path))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

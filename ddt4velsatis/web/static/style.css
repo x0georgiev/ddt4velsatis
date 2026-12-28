@@ -1,4 +1,4 @@
-:root { color-scheme: light; --red: #c8191e; --grey: #666; --blue: #1f5fff; --hair: #e4e4e4; }
+:root { color-scheme: light; --red: #c8191e; --grey: #666; --green: #15803d; --blue: #1f5fff; --hair: #e4e4e4; }
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; background: #fff; color: #000; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -15,15 +15,51 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 40px; paddi
 nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 16px; flex-basis: 100%; }
 nav a { padding: 10px 0 12px; text-decoration: none; border-bottom: 3px solid transparent; }
 nav a:hover, nav a[aria-current] { border-color: #000; }
-#language { margin-left: auto; min-height: 34px; padding: 3px 12px; font-size: 14px; }
+header button, header select { min-height: 34px; padding: 3px 12px; font-size: 14px; }
+#link { display: flex; align-items: center; margin-left: auto; font-size: 14px; }
+header { gap: 0 16px; }
+header select { margin-left: 0; }
+header:not(:has(nav:not([hidden]))) { padding-bottom: 14px; }
+.light { flex: none; width: 12px; height: 12px; margin-right: 10px; border: 1px solid #767676; border-radius: 50%; }
+.light.on { background: var(--green); border-color: var(--green); }
+.light.off { background: var(--red); border-color: var(--red); }
+.light.busy { animation: busy 1.2s ease-in-out infinite alternate; }
+@keyframes busy { to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .light.busy { animation: none; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+#setup .cards { grid-template-columns: repeat(3, 1fr); }
+.card { display: block; border: 1px solid #000; padding: 20px; text-decoration: none; }
+.card h2 { margin: 14px 0 4px; }
+.card p { color: var(--grey); font-size: 14px; }
+.icon { display: block; width: 28px; height: 28px; fill: none; stroke: #000; stroke-width: 1.3; }
+a.card:hover, label.card:hover, .card:has(:checked) { box-shadow: inset 0 0 0 1px #000; }
+#home h1, #setup h1 { margin-bottom: 20px; }
+#setup h1:focus { outline: none; }
+#progress { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0 0 28px; padding: 0; border: 1px solid #000; counter-reset: step; }
+#progress li { padding: 10px 14px; color: var(--grey); counter-increment: step; }
+#progress li + li { border-left: 1px solid #000; }
+#progress li::before { content: counter(step) "  "; white-space: pre; }
+#progress .done { color: #000; }
+#progress [aria-current] { background: #000; color: #fff; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin: 24px 0 16px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 12px; font-weight: 600; }
+label.card { display: flex; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
+label.card input { flex: none; width: 14px; height: 14px; min-height: 0; margin: 0 14px 0 0; padding: 0; }
+label.card input:checked { background: #000; box-shadow: inset 0 0 0 2px #fff; }
+label.card:focus-within { outline: 2px solid #000; outline-offset: 2px; }
+#wifi-row { display: block; margin-top: 16px; }
+#wifi { width: 24ch; margin-left: 8px; }
+#steps { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid #000; }
+#steps li { display: grid; grid-template-columns: 22px 310px 130px 1fr; align-items: center; gap: 0 8px; padding: 12px 14px; }
+#steps li + li { border-top: 1px solid #000; }
+#steps b { font-weight: 400; }
+#steps .detail { color: var(--grey); overflow-wrap: anywhere; }
 .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 52px; font-size: 14px; position: relative; }
 .strip::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; border-top: 1px solid #000; }
 .strip.red { justify-content: flex-start; }
 .strip b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--red); }
-.demo p { flex: 1 1 auto; }
-.demo::after { content: ""; position: absolute; inset: 0 24px -1px; border: 1px solid #000; border-top: 0; pointer-events: none; }
-.demo { padding-left: 38px; padding-right: 38px; }
-.demo + .strip::before, .demo + .strip[hidden] + .strip::before { display: none; }
 main { padding-top: 28px; padding-bottom: 64px; }
 main::before { content: ""; display: block; border-top: 1px solid #000; margin-bottom: 28px; margin-top: -28px; }
 
@@ -38,13 +74,6 @@ button:hover, .primary { background-color: #000; color: #fff; }
 button:disabled, select:disabled { color: #767676; background-color: #fff; border-color: #767676; cursor: default; }
 
 #faults-status, #units-status { margin: 0 0 12px; }
-#steps { margin: 20px 0; }
-#steps table { table-layout: fixed; }
-#steps th:nth-child(1) { width: 280px; }
-#steps th:nth-child(2) { width: 160px; }
-#steps td { overflow-wrap: anywhere; }
-#ports { max-width: 340px; }
-#wifi { width: 24ch; }
 #unit table { table-layout: fixed; }
 #unit th:first-child { width: 60%; }
 #unit td { overflow-wrap: anywhere; }
@@ -99,6 +128,14 @@ svg .now { fill: #000; font-weight: 600; }
 .vin input { width: 23ch; max-width: 100%; margin-left: 8px; text-transform: uppercase; }
 
 @media (max-width: 720px) {
+  #link { order: 1; flex-basis: 100%; margin: 10px 0 0; }
+  header select { margin-left: auto; }
+  nav { order: 2; }
+  #disconnect { order: 1; margin-top: 10px; }
+  #setup .cards { grid-template-columns: 1fr; }
+  #progress li { padding: 8px 10px; font-size: 14px; }
+  #steps li { grid-template-columns: 22px 1fr auto; }
+  #steps .detail { grid-column: 2 / -1; }
   header, .strip, main { padding-left: 16px; padding-right: 16px; }
   .strip { padding-top: 10px; padding-bottom: 10px; }
   .row > div { padding-right: 44px; }
@@ -106,11 +143,7 @@ svg .now { fill: #000; font-weight: 600; }
   dialog { padding: 12px; }
   dialog .row > div { display: block; padding-bottom: 12px; }
   .badge { grid-column: 1 / -1; margin-top: 2px; }
-  .demo { padding-left: 28px; padding-right: 28px; }
-  .demo::after { inset: 0 16px -1px; }
   .strip::before { left: 16px; right: 16px; }
-  #steps th:nth-child(1) { width: 32%; }
-  #steps th:nth-child(2) { width: 118px; }
   #ports { max-width: 100%; margin-left: 0; }
   header { padding-top: 14px; } nav { gap: 0 22px; } nav a { padding: 10px 0; }
   .cells { grid-template-columns: repeat(2, 1fr); }

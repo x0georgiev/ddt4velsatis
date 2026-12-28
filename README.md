@@ -10,8 +10,8 @@ It shows live data, EGR and pedal values, wheel speeds, fault codes, mileage wit
 and makes timed recordings with an automatic analysis. The page **Control units** (Блокове) checks which of 13 control units
 are in the car and shows everything each one reports.
 
-> **Not yet tried on a real car.** The connection has been tested only with a simulated adapter. The app starts
-> with demo data.
+> **Not yet tried on a real car.** The connection has been tested only with a simulated adapter. The demo
+> needs no car: choose **Explore with demo data** in the first step.
 
 ## Start
 
@@ -36,8 +36,10 @@ It opens `http://127.0.0.1:8765/`, which only your own computer can reach. Recor
 ### Connect to the car
 
 You need an ELM327-type adapter that supports the K-line (KWP2000): USB, classic Bluetooth paired in the system
-settings, or WiFi. Simple "KKL" or BMW "K+DCAN" cables are not ELM327 adapters and do not work. Plug it in, switch the ignition on, open the page **Connection** (Връзка), choose the port and press **Connect** (Свържи).
-Each step is shown, and when one fails, the page says what to check.
+settings, or WiFi. Simple "KKL" or BMW "K+DCAN" cables are not ELM327 adapters and do not work. 
+The app opens with three steps: prepare, choose the adapter, connect. Each check is shown, and when one fails, the page
+says what to do. The menu appears once the car is connected. The light at the top is green while it is, and red
+otherwise.
 
 Everything exchanged with the adapter is written to `logs/`. Those files contain the VIN of the car: look through them
 before sharing.

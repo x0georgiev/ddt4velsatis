@@ -13,12 +13,14 @@
 <body>
 <header>
   <strong>ddt4velsatis</strong>
+  <p id="link" role="status"><span id="light" class="light"></span><span id="source"></span></p>
+  <button id="disconnect" hidden>Прекъсни връзката</button>
   <select id="language" translate="no" aria-label="Език / Language">
     <option value="en" lang="en">English</option>
     <option value="bg" lang="bg">Български</option>
   </select>
-  <nav aria-label="Страници">
-    <a href="#connection">Връзка</a>
+  <nav id="menu" aria-label="Страници" hidden>
+    <a href="#home">Начало</a>
     <a href="#monitor">Живи данни</a>
     <a href="#egr">EGR и педал</a>
     <a href="#wheels">Колела</a>
@@ -28,32 +30,73 @@
     <a href="#logs">Записи</a>
   </nav>
 </header>
-<div class="strip demo">
-  <p id="source" role="status">Демо данни, няма свързан автомобил</p>
-  <label id="situation">Ситуация <select id="scenario"></select></label>
-  <button id="use-demo" hidden>Демо режим</button>
-  <button id="disconnect" hidden>Прекъсни връзката</button>
+<div id="situation" class="strip" hidden>
+  <label>Демо ситуация <select id="scenario"></select></label>
+  <button id="leave-demo">Свържи автомобил</button>
 </div>
 <div id="recording" class="strip" role="status" hidden></div>
 <p id="problem" class="strip red" role="alert" hidden></p>
 
 <main>
   <p id="warnings" class="spoken" aria-live="polite"></p>
-  <section id="connection" hidden>
-    <div class="title">
-      <h1>Връзка с автомобила</h1>
-      <form id="connect">
-        <label>Адаптер <select id="ports"></select></label>
-        <input id="wifi" aria-label="WiFi адрес" placeholder="192.168.0.10:35000" autocomplete="off" hidden>
-        <button type="button" id="refresh">Обнови</button>
-        <button id="connect-now" class="primary">Свържи</button>
-      </form>
+  <section id="setup" hidden>
+    <h1 tabindex="-1">Връзка с автомобила</h1>
+    <ol id="progress">
+      <li>Подготовка</li>
+      <li>Адаптер</li>
+      <li>Свързване</li>
+    </ol>
+
+    <div id="setup-1" hidden>
+      <div class="cards">
+        <div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg><h2>Включете адаптера</h2><p>В диагностичния куплунг на автомобила.</p></div>
+        <div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0M11 11l9 9M16 16l3-3M19 19l2-2"/></svg><h2>Дайте контакт</h2><p>Първия път на паркиран автомобил с изгасен двигател.</p></div>
+        <div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11H5zM2 19.5h20"/></svg><h2>Свържете лаптопа</h2><p>С USB, сдвоен Bluetooth или WiFi мрежата на адаптера.</p></div>
+      </div>
+      <div class="buttons">
+        <button id="use-demo">Разгледай с демо данни</button>
+        <button id="to-adapter" class="primary">Напред</button>
+      </div>
+      <p class="note">Програмата само чете. Нищо в автомобила не се променя и не се изтрива. При пробно каране лаптопът е за пътника.</p>
     </div>
-    <p class="note">Включете адаптера в диагностичния куплунг и дайте контакт. Първия път се свържете на паркиран автомобил с изгасен двигател. При пробно каране лаптопът е за пътника.</p>
-    <p id="no-ports" class="note" hidden>Няма намерени портове. Включете USB адаптера или сдвоете Bluetooth адаптера в настройките на Windows и натиснете „Обнови“.</p>
-    <div id="steps"></div>
-    <p id="connection-error" class="red" role="alert" hidden></p>
-    <p class="note">Програмата само чете. Нищо в автомобила не се променя и не се изтрива.</p>
+
+    <form id="setup-2" hidden>
+      <fieldset>
+        <legend>Изберете адаптер</legend>
+        <div id="ports" class="cards"></div>
+      </fieldset>
+      <label id="wifi-row" hidden>WiFi адрес <input id="wifi" placeholder="192.168.0.10:35000" autocomplete="off"></label>
+      <p id="no-ports" class="note" hidden>Няма намерени портове. Включете USB адаптера или сдвоете Bluetooth адаптера в настройките на Windows и натиснете „Обнови“.</p>
+      <div class="buttons">
+        <button type="button" id="to-prepare">Назад</button>
+        <button type="button" id="refresh">Обнови</button>
+        <button class="primary">Свържи</button>
+      </div>
+    </form>
+
+    <div id="setup-3" hidden>
+      <ul id="steps"></ul>
+      <p id="connection-error" class="red" role="alert" hidden></p>
+      <div class="buttons">
+        <button id="cancel">Откажи</button>
+        <button id="back">Назад</button>
+        <button id="retry" class="primary">Опитай пак</button>
+        <button id="enter" class="primary">Продължи</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="home" hidden>
+    <h1>Начало</h1>
+    <div class="cards">
+      <a class="card" href="#monitor"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l4-5 4 3 6-8"/></svg><h2>Живи данни</h2><p>Турбо, рейка, обороти и температури. Оттук се прави и запис.</p></a>
+      <a class="card" href="#egr"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18M4 8h4M10 15h4M16 10h4"/></svg><h2>EGR и педал</h2><p>Клапан, маса на въздуха и педал на газта.</p></a>
+      <a class="card" href="#wheels"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0M12 3v6M12 15v6M3 12h6M15 12h6"/></svg><h2>Колела</h2><p>Скорост на всяко колело поотделно.</p></a>
+      <a class="card" href="#faults"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 17h-19zM12 10v5M12 17v1.5"/></svg><h2>Кодове за грешки</h2><p>Активни и запаметени грешки, проверка на VIN.</p></a>
+      <a class="card" href="#units"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h2>Блокове</h2><p>Всички управляващи блокове и техните стойности.</p></a>
+      <a class="card" href="#history"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg><h2>Пробег и дюзи</h2><p>Пробег с грешки и кодове на дюзите.</p></a>
+      <a class="card" href="#logs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 12.5h8M8 16h5"/></svg><h2>Записи</h2><p>Запазени записи с автоматичен анализ.</p></a>
+    </div>
   </section>
 
   <section id="monitor" hidden>
@@ -101,7 +144,7 @@
         <button id="read-faults" class="primary">Прочети грешките</button>
       </div>
     </div>
-    <p id="faults-status" class="note">Чете грешките, записани в управляващите блокове. Нищо не се изтрива и не се променя.</p>
+    <p id="faults-status" class="note"></p>
     <div id="faults-result"></div>
   </section>
 
@@ -111,7 +154,7 @@
         <h1>Управляващи блокове</h1>
         <button id="scan" class="primary">Провери блоковете</button>
       </div>
-      <p id="units-status" class="note">Пита всеки блок дали отговаря, коя версия е и има ли запаметени грешки. Нищо не се изтрива и не се променя.</p>
+      <p id="units-status" class="note"></p>
       <div id="units-result"></div>
       <p class="note">Блок, който не отговаря, може просто да не е монтиран във вашия автомобил.</p>
     </div>
@@ -123,7 +166,7 @@
       <h1>Пробег и дюзи</h1>
       <button id="read-history" class="primary">Прочети данните</button>
     </div>
-    <p id="history-status" class="note">Чете паметта на блока на двигателя. Нищо не се изтрива и не се променя.</p>
+    <p id="history-status" class="note"></p>
     <div id="history-result"></div>
   </section>
 

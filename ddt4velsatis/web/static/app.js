@@ -27,10 +27,11 @@ const LIVE = {
 const RESULTS = { ok: "В норма", attention: "За проверка", unknown: "Без оценка" };
 const REASONS = { finished: "Завършен", stopped: "Спрян ръчно", interrupted: "Прекъснат", lost: "Прекъсната връзка" };
 const STEP = { waiting: "–", running: "Проверява се…", ok: "Готово", failed: "Неуспешно" };
+const LIGHTS = { waiting: "", running: "off busy", ok: "on", failed: "off" };
 const LIVE_SECONDS = 300, GAP = 3.5;
 
-let info, signals, page = "", live = {}, generation = 0, faults = null, units = {};
-let status = { recording: null, last: null, connection: { state: "demo", mode: "demo", steps: [] } }, shown = "", dismissed = null, logCharts = null;
+let info, signals, entered = false, step = 1, page = "", live = {}, generation = 0, faults = null, units = {};
+let status = { recording: null, last: null, connection: { state: "none", mode: "car", steps: [] } }, shown = "", dismissed = null, logCharts = null;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -265,49 +266,96 @@ class LivePage {
   }
 }
 
-/* Connection */
+/* Connection: until there is a car, or the demo, only the wizard is shown */
+
+const NOTES = {
+  "faults-status": "Чете грешките, записани в управляващите блокове. Нищо не се изтрива и не се променя.",
+  "units-status": "Пита всеки блок дали отговаря, коя версия е и има ли запаметени грешки. Нищо не се изтрива и не се променя.",
+  "history-status": "Чете паметта на блока на двигателя. Нищо не се изтрива и не се променя.",
+};
 
 function clearData(note) {
   generation++; faults = null; units = {};
   for (const item of Object.values(live)) { item.samples = []; item.draw(); }
   $("history-result").replaceChildren();
   $("faults-csv").disabled = true;
-  $("faults-status").textContent = $("history-status").textContent = $("units-status").textContent = note;
+  for (const [id, text] of Object.entries(NOTES)) $(id).textContent = note || text;
   drawFaults(); drawUnits();
   if (page === "units") route();
 }
 
-function drawConnection() {
-  const { state, mode, address, adapter, error, steps } = status.connection, busy = Boolean(status.recording);
-  const active = ["connecting", "connected", "lost"].includes(state);
-  $("connect-now").disabled = $("refresh").disabled = $("ports").disabled = $("wifi").disabled = active || busy;
-  $("use-demo").disabled = $("disconnect").disabled = busy;
-  const now = JSON.stringify(status.connection);
-  if (now === shown) return;
-  const before = shown ? JSON.parse(shown).mode : mode;
-  shown = now;
-  if (before !== mode) clearData("Източникът на данни е сменен. Прочетете данните отново.");
-  $("source").textContent = { demo: "Демо данни, няма свързан автомобил", connecting: "Свързване с автомобила…",
-    connected: `Свързан автомобил през ${adapter} (${address})`, lost: "Връзката прекъсна. Опит за ново свързване…",
-    none: "Няма връзка с автомобила" }[state];
-  $("source").className = state === "lost" ? "red" : "";
-  $("situation").hidden = state !== "demo";
-  $("use-demo").hidden = state !== "none";
-  $("disconnect").hidden = !active;
-  $("steps").replaceChildren(table(["Стъпка", "Състояние", "Подробности"], steps.map((s) => [
-    s.name, el("td", { className: s.state === "failed" ? "nowrap red" : "nowrap" }, STEP[s.state]), s.detail])));
-  $("steps").hidden = state === "demo" || !steps.some((s) => s.state !== "waiting");
+function enter() {
+  entered = true;
+  clearData();
+  if (location.hash === "#home") route(); else location.hash = "#home";
+}
+
+function leave() {
+  entered = false; step = 1;
+  $("full").close();
+  clearData();
+  route();
+}
+
+function goTo(number) {
+  step = number;
+  problem(null);
+  if (step === 2) readPorts();
+  drawSetup();
+  $("setup").querySelector("h1").focus();
+}
+
+function drawSetup() {
+  const { state, error, steps } = status.connection;
+  [...$("progress").children].forEach((item, i) => {
+    item.className = i + 1 < step || state === "connected" ? "done" : "";
+    i + 1 === step ? item.setAttribute("aria-current", "step") : item.removeAttribute("aria-current");
+    $(`setup-${i + 1}`).hidden = i + 1 !== step;
+  });
+  $("steps").replaceChildren(...steps.map((s) => el("li", {}, el("span", { className: `light ${LIGHTS[s.state]}` }),
+    el("b", {}, s.name), el("span", {}, STEP[s.state]), el("span", { className: "detail" }, s.detail))));
   $("connection-error").textContent = error || "";
   $("connection-error").hidden = !error;
+  $("cancel").hidden = state !== "connecting";
+  $("back").hidden = $("retry").hidden = state !== "none";
+  $("enter").hidden = state !== "connected";
+}
+
+function drawConnection() {
+  const { state, mode, address, adapter } = status.connection;
+  $("disconnect").disabled = $("leave-demo").disabled = Boolean(status.recording);
+  const now = JSON.stringify(status.connection);
+  if (now === shown) return;
+  const first = !shown, before = first ? mode : JSON.parse(shown).mode, usable = ["demo", "connected", "lost"].includes(state);
+  shown = now;
+  $("source").textContent = { demo: "Демо, няма свързан автомобил", connecting: "Свързване с автомобила…",
+    connected: `Свързан: ${adapter} (${address})`, lost: "Връзката прекъсна. Опит за ново свързване…",
+    none: "Няма връзка с автомобила" }[state];
+  $("light").className = `light ${{ connected: "on", connecting: "off busy", lost: "off busy" }[state] || "off"}`;
+  $("situation").hidden = state !== "demo";
+  $("disconnect").hidden = !["connected", "lost"].includes(state);
+  if (first) {
+    entered = usable;
+    if (state === "connecting" || status.connection.error) step = 3;
+  } else if (entered && (!usable || before !== mode)) leave();
+  else if (!entered && state === "demo") enter();
+  drawSetup();
+}
+
+function chosenPort() {
+  const chosen = $("ports").querySelector("input:checked");
+  return chosen ? chosen.value : "wifi";
 }
 
 async function readPorts() {
   try {
-    const { ports, last } = await api("/api/ports"), select = $("ports"), chosen = select.value || last;
-    select.replaceChildren(...ports.map((p) => el("option", { value: p.address }, p.name)), el("option", { value: "wifi" }, "WiFi адаптер"));
-    select.value = ports.some((p) => p.address === chosen) ? chosen : ports.length && !(last || "").includes(":") ? ports[0].address : "wifi";
-    if (!$("wifi").value) $("wifi").value = (last || "").includes(":") ? last : "192.168.0.10:35000";
-    $("wifi").hidden = select.value !== "wifi";
+    const { ports, last } = await api("/api/ports"), wifi = (last || "").includes(":");
+    const known = $("ports").children.length ? chosenPort() : last;
+    const chosen = ports.some((p) => p.address === known) ? known : ports.length && !wifi ? ports[0].address : "wifi";
+    $("ports").replaceChildren(...[...ports, { address: "wifi", name: "WiFi адаптер" }].map((p) =>
+      el("label", { className: "card" }, el("input", { type: "radio", name: "port", value: p.address, checked: p.address === chosen }), el("span", {}, p.name))));
+    if (!$("wifi").value) $("wifi").value = wifi ? last : "192.168.0.10:35000";
+    $("wifi-row").hidden = chosen !== "wifi";
     $("no-ports").hidden = ports.length > 0;
   } catch (error) { problem(error); }
 }
@@ -317,7 +365,12 @@ async function changeConnection(path, body = {}) {
     status = await api(path, body);
     problem(null);
     drawRecording();
-  } catch (error) { problem(error); }
+    return true;
+  } catch (error) { problem(error); return false; }
+}
+
+async function connect() {
+  if (await changeConnection("/api/connect", { address: chosenPort() === "wifi" ? $("wifi").value.trim() : chosenPort() })) goTo(3);
 }
 
 /* Recording */
@@ -612,15 +665,21 @@ async function showLog(id) {
 /* Pages */
 
 async function route() {
+  $("menu").hidden = !entered;
+  $("setup").hidden = entered;
+  if (!entered) {
+    page = "";
+    for (const section of document.querySelectorAll("main > section:not(#setup)")) section.hidden = true;
+    return drawSetup();
+  }
   const [name, id] = location.hash.slice(1).split("/");
-  const next = ["connection", "monitor", "egr", "wheels", "faults", "units", "history", "logs"].includes(name) ? name : "monitor";
+  const next = ["home", "monitor", "egr", "wheels", "faults", "units", "history", "logs"].includes(name) ? name : "home";
   if (next !== page) problem(null);
   page = next;
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== page;
   for (const link of document.querySelectorAll("nav a"))
     link.hash === `#${page}` ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
   if (live[page]) { live[page].draw(); live[page].read(); }
-  if (page === "connection") readPorts();
   if (page === "units") {
     const one = info.units.some((u) => u.address === id);
     $("units-list").hidden = one;
@@ -652,12 +711,16 @@ async function start() {
       clearData("Ситуацията е сменена. Прочетете данните отново.");
     } catch (error) { problem(error); }
   });
-  $("ports").addEventListener("change", () => { $("wifi").hidden = $("ports").value !== "wifi"; });
+  $("ports").addEventListener("change", () => { $("wifi-row").hidden = chosenPort() !== "wifi"; });
   $("refresh").addEventListener("click", readPorts);
-  $("connect").addEventListener("submit", (event) => {
-    event.preventDefault();
-    changeConnection("/api/connect", { address: $("ports").value === "wifi" ? $("wifi").value.trim() : $("ports").value });
-  });
+  $("setup-2").addEventListener("submit", (event) => { event.preventDefault(); connect(); });
+  $("to-adapter").addEventListener("click", () => goTo(2));
+  $("to-prepare").addEventListener("click", () => goTo(1));
+  $("back").addEventListener("click", () => goTo(2));
+  $("retry").addEventListener("click", () => changeConnection("/api/connect", { address: status.connection.address }));
+  $("cancel").addEventListener("click", async () => { if (await changeConnection("/api/disconnect")) goTo(2); });
+  $("enter").addEventListener("click", enter);
+  $("leave-demo").addEventListener("click", () => changeConnection("/api/disconnect"));
   $("disconnect").addEventListener("click", () => changeConnection("/api/disconnect"));
   $("use-demo").addEventListener("click", () => changeConnection("/api/demo"));
   $("record").addEventListener("submit", async (event) => {
@@ -674,7 +737,9 @@ async function start() {
   $("faults-csv").addEventListener("click", exportFaults);
   addEventListener("hashchange", () => { $("full").close(); scrollTo(0, 0); route(); });
   addEventListener("resize", () => { for (const item of Object.values(live)) item.stack.draw(); if (logCharts) logCharts.draw(); });
-  readStatus(); route();
+  clearData();
+  await readStatus();
+  route();
   setInterval(() => { readStatus(); if (live[page]) live[page].read(); }, 1000);
 }
 

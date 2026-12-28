@@ -11,7 +11,7 @@ from ddt4velsatis.link.readonly import EcuError, ReadOnlyLink
 
 STEPS = ("Порт", "Адаптер", "Напрежение на куплунга", "Връзка с блока на двигателя", "Разпознаване на блока", "VIN")
 MESSAGES = {
-    "none": "Няма връзка с автомобила. Свържете се от страница „Връзка“.",
+    "none": "Няма връзка с автомобила.",
     "connecting": "Свързването още не е завършило.",
     "lost": "Връзката с автомобила прекъсна. Програмата опитва да я възстанови.",
 }
@@ -26,7 +26,7 @@ class Failed(Exception):
 
 
 class Connection:
-    """States: demo, connecting, connected, lost (trying again), none."""
+    """States: none (at the start), demo, connecting, connected, lost (trying again)."""
     idle, retry, probe = 3, 3, 1.5  # seconds
 
     def __init__(self, ecus, library, demo, settings, log_folder, opener=open_port):
@@ -35,7 +35,7 @@ class Connection:
         self._demo_vehicle = Vehicle(ReadOnlyLink(demo), ecus, library)
         self._lock = threading.Lock()
         self._thread, self._stop = None, threading.Event()
-        self._reset("demo")
+        self._reset("none")
 
     def _reset(self, state, address=None):
         self.state, self.address, self.adapter_name, self.error = state, address, None, None

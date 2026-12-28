@@ -389,6 +389,7 @@ def test_a_failed_recording_is_reported_and_kept(tmp_path):
 @pytest.fixture
 def server(tmp_path):
     connection = Connection({}, Library(), DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
+    connection.disconnect("demo")
     connection._vehicle = FakeVehicle()
     running = WebServer(0, connection, LogStore(tmp_path))
     threading.Thread(target=running.serve_forever, daemon=True).start()

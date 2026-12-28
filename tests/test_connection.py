@@ -225,6 +225,10 @@ def link(database, tmp_path):
 
 
 def test_connecting(link, tmp_path):
+    assert link.state == "none"  # nothing is read before the user chooses
+    with pytest.raises(NotConnected):
+        link.vehicle  # noqa: B018 - reading it raises
+    link.disconnect("demo")
     assert link.mode == "demo" and link.vehicle.read_vin() == DEMO_VIN
     link.connect("COM5")
     wait_for(link, "connected")
@@ -328,7 +332,7 @@ def test_recording_from_the_car_through_the_server(link, tmp_path, monkeypatch):
         assert json.loads(call(server, "GET", "/api/ports")[1])["ports"] == [{"address": "COM5", "name": "COM5"}]
         for bad in ("COM9", "8.8.8.8:80", "", None, 5):
             assert post("/api/connect", address=bad) == 400
-        assert link.state == "demo"
+        assert link.state == "none"
         assert post("/api/connect", address="COM5") == 202
         wait_for(link, "connected")
         assert call(server, "GET", "/api/live")[0] == 200

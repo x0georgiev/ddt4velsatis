@@ -37,7 +37,7 @@ def main(argv=None):
         if isinstance(stream, io.TextIOWrapper):  # some Windows consoles lack letters of a folder name: show "?" instead of failing
             stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="ddt4velsatis",
-                                     description="Diagnostics for the Vel Satis. Starts with demo data.")
+                                     description="Diagnostics for the Vel Satis.")
     parser.add_argument("--database", type=Path, help="path to velsatis.zip")
     parser.add_argument("--logs", type=Path, help="folder for the recordings")
     parser.add_argument("--port", type=int, default=8765)
