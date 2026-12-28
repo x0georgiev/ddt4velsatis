@@ -1,34 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Cartoon of a Renault Vel Satis from the front">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Cartoon of a Renault Vel Satis from the front">
   <defs>
-    <g id="side">
-      <path d="M62 226h48v50q0 8-8 8H72q-10 0-10-10z" fill="#23262b"/>
+    <g id="behind">
+      <path d="M46 250h50v30q0 8-8 8H54q-8 0-8-8z" fill="#23262b"/>
+      <path d="M74 120L62 101Q56 94 42 95q-20 1-20 13 0 11 17 12l24 3z" fill="#aebfce"/>
     </g>
-    <g id="mirror"><path d="M106 116l-32-5q-14-1-14 11v9q0 11 12 11h32z" fill="#6f9bee"/></g>
-    <g id="face">
-      <path d="M118 127c10 20 26 30 40 46" fill="none" stroke-width="3"/>
-      <path d="M57 167l70 8 8 29-66 1q-13-1-14-14z" fill="#fff"/>
-      <g stroke-width="3"><circle cx="82" cy="188" r="11" fill="#ffe9a8"/><circle cx="111" cy="190" r="9" fill="#ffe9a8"/></g>
-      <path d="M78 184a5 5 0 0 1 5-4M107 187a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="3"/>
-      <path d="M137 176h45l8 30h-45z" fill="#23262b"/>
-      <path d="M143 184h39M145 191h39M147 198h39" fill="none" stroke="#cfd5de" stroke-width="2.5"/>
-      <circle cx="84" cy="241" r="9" fill="#fff" stroke-width="3"/>
+    <g id="half">
+      <path d="M46 153l14-19q5-6 12-2c24 13 42 31 54 55l-68 1q-10 0-11-10z" fill="#f7fafc"/>
+      <path d="M58 180l-2-24 10-12c18 10 32 22 42 36z" fill="#d5e0e9" stroke="none"/>
+      <circle cx="75" cy="163" r="12" fill="#8fa3b5" stroke-width="3"/>
+      <circle cx="75" cy="163" r="5.5" fill="#fff" stroke-width="2"/>
+      <path d="M114 167l50 5 11 23-49-7z" fill="#1b1e22" stroke-width="4"/>
+      <path d="M121 169l9 18M128.5 170l9 18M136 170.5l9 19M143.5 171.5l9 19M151 172l9 20M158 173l9 20" fill="none" stroke="#f2f5f8" stroke-width="3.2" stroke-linecap="butt"/>
+      <path d="M94 113q-10 6-20 18" fill="none" stroke-width="3"/>
+      <path d="M137 108c10 20 22 38 36 54" fill="none" stroke="#8ea2b4" stroke-width="3"/>
+      <rect x="74" y="207" width="20" height="8" rx="3" fill="#aebfce" stroke-width="2"/>
+      <circle cx="68" cy="248" r="8.5" fill="#f7fafc" stroke-width="3"/>
     </g>
   </defs>
-  <ellipse cx="200" cy="284" rx="156" ry="9" fill="#000" opacity=".14"/>
+  <ellipse cx="200" cy="288" rx="172" ry="9" fill="#000" opacity=".14"/>
   <g stroke="#14161a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#side"/><use href="#side" transform="matrix(-1 0 0 1 400 0)"/>
-    <use href="#mirror"/><use href="#mirror" transform="matrix(-1 0 0 1 400 0)"/>
-    <path d="M98 136c8-50 22-88 42-102q60-13 120 0c20 14 34 52 42 102z" fill="#6f9bee"/>
-    <path d="M116 128c6-38 16-66 32-79q52-10 104 0c16 13 26 41 32 79q-84-16-168 0z" fill="#d8ecfa"/>
-    <path d="M150 108l26-46M168 107l24-44" fill="none" stroke="#fff" stroke-width="6"/>
-    <path d="M136 121l50-15M212 119l48-15" fill="none" stroke-width="3"/>
-    <path d="M52 172c4-26 26-41 58-47q90-15 180 0c32 6 54 21 58 47l6 58q0 32-24 35H70q-24-3-24-35z" fill="#6f9bee"/>
-    <use href="#face"/><use href="#face" transform="matrix(-1 0 0 1 400 0)"/>
-    <path d="M49 214q74 10 151 10t151-10" fill="none" stroke-width="3"/>
-    <path d="M116 238h168l-10 19H126z" fill="#23262b"/>
-    <path d="M200 160l17 30-17 30-17-30z" fill="#eef1f5" stroke-width="4"/>
-    <path d="M200 176l8 14-8 14-8-14z" fill="#6f9bee" stroke-width="3"/>
-    <rect x="156" y="229" width="88" height="21" rx="3" fill="#fff" stroke-width="3"/>
+    <use href="#behind"/><use href="#behind" transform="matrix(-1 0 0 1 400 0)"/>
+    <path d="M66 124c12-38 26-68 42-90q8-11 26-13 66-10 132 0 18 2 26 13c16 22 30 52 42 90z" fill="#aebfce"/>
+    <path d="M86 122c10-32 21-58 33-76q5-8 16-9 65-9 130 0 11 1 16 9c12 18 23 44 33 76z" fill="#3c4a5a"/>
+    <path d="M130 100l30-56h22l-32 53zM166 96l28-53h9l-28 52z" fill="#fff" opacity=".28" stroke="none"/>
+    <path d="M32 194c-4-30 4-56 20-67 11-7 26-10 42-13q106-16 212 0c16 3 31 6 42 13 16 11 24 37 20 67l2 44q0 26-20 28H50q-20-2-20-28z" fill="#aebfce"/>
+    <path d="M112 108l64-5M196 102l70 3" fill="none" stroke-width="3"/>
+    <path d="M34 238l36-5q130 14 260 0l36 5-3 14q-4 14-17 14H54q-13 0-17-14z" fill="#23262b"/>
+    <path d="M96 246q104 9 208 0M94 254q106 9 212 0" fill="none" stroke="#5b6470" stroke-width="2.5"/>
+    <path d="M165 171q35-5 70 0" fill="none" stroke-width="3"/>
+    <use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 400 0)"/>
+    <path d="M33 198q167 17 334 0" fill="none" stroke-width="7"/>
+    <path d="M35 198q165 17 330 0" fill="none" stroke="#f2f5f8" stroke-width="2.8"/>
+    <path d="M200 170l12 17-12 17-12-17z" fill="#f7fafc" stroke-width="4"/>
+    <path d="M200 181l4.5 6-4.5 6-4.5-6z" fill="#8fa3b5" stroke-width="2"/>
+    <rect x="154" y="215" width="92" height="21" rx="2" fill="#fff" stroke-width="3"/>
   </g>
-  <text x="200" y="245" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#14161a">VEL SATIS</text>
+  <path d="M112 219h.1M122 220h.1M132 221h.1M112 227h.1M122 228h.1M132 229h.1M288 219h.1M278 220h.1M268 221h.1M288 227h.1M278 228h.1M268 229h.1" stroke="#5f7285" stroke-width="3" stroke-linecap="round"/>
+  <text x="200" y="231" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#14161a">VEL SATIS</text>
 </svg>
