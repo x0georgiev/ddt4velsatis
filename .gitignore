@@ -9,6 +9,9 @@
 /logs/
 /config.json
 
+# Our own notes and plans
+/docs/
+
 # Python and tools
 __pycache__/
 *.py[cod]

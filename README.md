@@ -11,7 +11,7 @@ and makes timed recordings with an automatic analysis. The page **Control units*
 are in the car and shows everything each one reports.
 
 > **Not yet tried on a real car.** The connection has been tested only with a simulated adapter. The app starts
-> with demo data. The plan is in [docs/SPEC.md](docs/SPEC.md).
+> with demo data.
 
 ## Start
 
