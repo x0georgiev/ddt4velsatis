@@ -1,4 +1,4 @@
-"""Tests of the Vel Satis dashboard. Those that decode ECU data need ecu.zip, which is not in git."""
+"""Tests of the app. Those that decode data need velsatis.zip, which is not in git."""
 import http.client
 import json
 import threading
@@ -7,18 +7,19 @@ from pathlib import Path
 
 import pytest
 
-from ddt4all.dashboard.analysis import analyse, stretches
-from ddt4all.dashboard.demo import DEMO_VIN, SCENARIOS, DemoTransport
-from ddt4all.dashboard.labels import fault_name
-from ddt4all.dashboard.logs import LogStore
-from ddt4all.dashboard.readonly import ALLOWED_REQUESTS, EcuError, ReadOnlyLink, RequestBlocked
-from ddt4all.dashboard.recorder import Busy, Recorder
-from ddt4all.dashboard.server import Dashboard
-from ddt4all.dashboard.vehicle import (
-    EGR_SIGNALS, SIGNALS, SYSTEMS, WHEEL_SIGNALS, Vehicle, find_request, injector_code, load_definitions, relabel,
+from ddt4velsatis.car.definitions import load_definitions
+from ddt4velsatis.recording.analysis import analyse, stretches
+from ddt4velsatis.link.demo import DEMO_VIN, SCENARIOS, DemoTransport
+from ddt4velsatis.car.labels import fault_name
+from ddt4velsatis.recording.logs import LogStore
+from ddt4velsatis.link.readonly import ALLOWED_REQUESTS, EcuError, ReadOnlyLink, RequestBlocked
+from ddt4velsatis.recording.recorder import Busy, Recorder
+from ddt4velsatis.web.server import WebServer
+from ddt4velsatis.car.vehicle import (
+    DEFINITION_FILES, EGR_SIGNALS, SIGNALS, SYSTEMS, WHEEL_SIGNALS, Vehicle, injector_code, relabel,
 )
 
-DATABASE = Path(__file__).resolve().parents[3] / "ecu.zip"
+DATABASE = Path(__file__).resolve().parents[2] / "velsatis.zip"
 
 
 class FakeTransport:
@@ -40,8 +41,8 @@ class Clock:
 @pytest.fixture(scope="module")
 def ecus():
     if not DATABASE.exists():
-        pytest.skip("ecu.zip is not installed")
-    return load_definitions(DATABASE)
+        pytest.skip("velsatis.zip is not installed")
+    return load_definitions(DATABASE, DEFINITION_FILES)
 
 
 @pytest.fixture
@@ -148,10 +149,10 @@ def test_every_fault_has_a_bulgarian_name(ecus):
     for system in SYSTEMS:
         ecu = ecus[system["address"]]
         if system["faults"] == "17FF00":
-            names = ecu.data["FirstDTC"].lists.values()
+            names = ecu.values["FirstDTC"].lists.values()
         else:
-            items = find_request(ecu, system["faults"]).dataitems
-            names = [n.strip() for n in items if ecu.data[n].bitscount == 1 and "faut" in n]
+            items = ecu.find(system["faults"]).positions
+            names = [n.strip() for n in items if ecu.values[n].bitscount == 1 and "faut" in n]
         assert [n for n in names if fault_name(n) == n] == []
 
 
@@ -371,7 +372,7 @@ def test_a_failed_recording_is_reported_and_kept(tmp_path):
 @pytest.fixture
 def server(tmp_path):
     demo = DemoTransport({})
-    running = Dashboard(0, FakeVehicle(), demo, LogStore(tmp_path))
+    running = WebServer(0, FakeVehicle(), demo, LogStore(tmp_path))
     threading.Thread(target=running.serve_forever, daemon=True).start()
     yield running
     running.shutdown()

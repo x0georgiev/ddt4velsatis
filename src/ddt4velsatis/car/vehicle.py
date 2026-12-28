@@ -1,13 +1,8 @@
-"""What the dashboard reads from a Vel Satis, decoded with DDT4All's own ECU definitions."""
-import json
-import os
+"""What the app reads from a Vel Satis."""
 import re
-import tempfile
-import zipfile
 
-from ddt4all.core.ecu.ecu_file import EcuFile
-from ddt4all.dashboard.labels import fault_name
-from ddt4all.dashboard.readonly import EcuError
+from ddt4velsatis.car.labels import fault_name
+from ddt4velsatis.link.readonly import EcuError
 
 ENGINE = "7A"
 ABS = "01"
@@ -22,6 +17,7 @@ SYSTEMS = (
     {"address": "2C", "name": "Еърбег", "file": "ACU3_MK2_X74___X73.json", "faults": "17FF00"},
     {"address": "26", "name": "Бордови компютър (UCH)", "file": "UCH___M2S_X74_et_X73.json", "faults": "2194"},
 )
+DEFINITION_FILES = {s["address"]: s["file"] for s in SYSTEMS}
 NOT_COVERED = ("Климатик", "Арматурно табло", "Автоматична скоростна кутия", "Налягане в гумите", "Ръчна спирачка")
 
 # key, label, unit, decimals, request, name in the database, factor to the displayed unit
@@ -79,46 +75,15 @@ CIRCUIT = {0: "Късо към маса", 1: "Късо към +12 V", 2: "Пре
 IMA_STATUS = {0: "Не се използват", 2: "Въведени", 4: "Не са въведени"}
 
 
-def load_definitions(database):
-    """Load the ECU files used by the dashboard from ecu.zip."""
-    ecus = {}
-    with zipfile.ZipFile(database) as archive, tempfile.TemporaryDirectory() as folder:
-        for system in SYSTEMS:
-            content = json.loads(archive.read(system["file"]))
-            path = os.path.join(folder, "ecu.json")
-            # EcuFile opens files with the system encoding, so keep the copy plain ASCII
-            with open(path, "w", encoding="ascii") as out:
-                json.dump(content, out)
-            ecus[system["address"]] = EcuFile(path, True)
-    return ecus
-
-
-def find_request(ecu, command):
-    """The definition that decodes the reply to these bytes; several can share them."""
-    matches = [r for r in ecu.requests.values() if r.sentbytes == command and r.dataitems]
-    for request in matches:
-        if request.name == "ReadDTC":
-            return request
-    if not matches:
-        raise KeyError("No definition for %s in %s" % (command, ecu.ecuname))
-    return matches[0]
-
-
 class Vehicle:
     def __init__(self, link, ecus):
         self.link = link
         self.ecus = ecus
         self._streaks = {}
 
-    def _decode(self, address, request, name, reply):
-        ecu = self.ecus[address]
-        return ecu.data[name].getDisplayValue(reply, request.dataitems[name], ecu.endianness)
-
     def _raw(self, address, command, name, reply):
-        """The undecoded number, or None if the reply is too short to hold it."""
         ecu = self.ecus[address]
-        text = ecu.data[name].getHexValue(reply, find_request(ecu, command).dataitems[name], ecu.endianness)
-        return None if text is None else int(text, 16)
+        return ecu.raw(ecu.find(command), name, reply)
 
     def _lasting(self, name, holds, readings):
         """True once a condition has held for this many readings in a row."""
@@ -137,8 +102,8 @@ class Vehicle:
         for signal in signals:
             values[signal["key"]] = None
             if signal["request"] in replies:
-                request = find_request(self.ecus[address], signal["request"])
-                text = self._decode(address, request, signal["source"], replies[signal["request"]])
+                ecu = self.ecus[address]
+                text = ecu.text(ecu.find(signal["request"]), signal["source"], replies[signal["request"]])
                 if text is not None:
                     values[signal["key"]] = round(float(text) * signal["factor"], 4)
         return values, errors, replies
@@ -196,7 +161,7 @@ class Vehicle:
         lamps = raw("Km parcourus avec voyant MIL allumé"), raw("Km parcourus avec voyant gravité 1 allumé")
         if count is None or None in lamps:
             raise EcuError("Непълен отговор")
-        names = self.ecus[ENGINE].data["FirstDTC"].lists
+        names = self.ecus[ENGINE].values["FirstDTC"].lists
         faults = []
         for slot in ("a", "b"):
             code = raw("Valeur panne " + slot)
@@ -246,34 +211,35 @@ class Vehicle:
 
     def _fault_records(self, system, reply):
         """Service 17: a count, then three bytes per fault."""
-        request = find_request(self.ecus[system["address"]], system["faults"])
+        ecu = self.ecus[system["address"]]
+        request = ecu.find(system["faults"])
         data = bytes.fromhex(reply)
         if len(data) < 2 or len(data) < 2 + 3 * data[1]:
             # Never show a cut-off list as if it were the whole one
             raise EcuError("Непълен списък с грешки")
-        lists = self.ecus[system["address"]].data["FirstDTC"].lists
-        present_key = "Current Failure" if "Current Failure" in request.dataitems else "Present Failure"
+        lists = ecu.values["FirstDTC"].lists
+        present_key = "Current Failure" if "Current Failure" in request.positions else "Present Failure"
         faults = []
         for index in range(data[1]):
             record = data[2 + 3 * index:5 + 3 * index]
             frame = (data[:2] + record).hex()
             code = record[0] << 8 | record[1]
-            present = self._decode(system["address"], request, present_key, frame)
+            present = ecu.text(request, present_key, frame)
             faults.append(_fault(lists.get(code, "Код %04X" % code), "%04X" % code, present == "Yes"))
         return faults
 
     def _fault_flags(self, system, reply):
         """UCH: one bit per fault, present faults first and their stored copies from byte 22."""
-        request = find_request(self.ecus[system["address"]], system["faults"])
+        ecu = self.ecus[system["address"]]
+        request = ecu.find(system["faults"])
         if len(reply) // 2 < request.minbytes:
             raise EcuError("Непълен списък с грешки")
         faults = {}
-        for name, item in request.dataitems.items():
-            data = self.ecus[system["address"]].data[name]
-            if data.bitscount != 1 or "faut" not in name:
+        for name, position in request.positions.items():
+            if ecu.values[name].bitscount != 1 or "faut" not in name:
                 continue
-            if self._decode(system["address"], request, name, reply) == "1":
-                present = item.firstbyte < 22
+            if ecu.text(request, name, reply) == "1":
+                present = position.firstbyte < 22
                 fault = _fault(name.strip(), None, present)
                 # The same fault is usually flagged as both present and stored
                 known = faults.get(fault["name"])

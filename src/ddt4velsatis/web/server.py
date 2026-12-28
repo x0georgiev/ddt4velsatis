@@ -1,12 +1,12 @@
-"""A small web server for the dashboard, reachable from this computer only."""
+"""A small web server for the app, reachable from this computer only."""
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ddt4all.dashboard.analysis import analyse
-from ddt4all.dashboard.demo import SCENARIOS
-from ddt4all.dashboard.recorder import Busy, Recorder
-from ddt4all.dashboard.vehicle import EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
+from ddt4velsatis.recording.analysis import analyse
+from ddt4velsatis.link.demo import SCENARIOS
+from ddt4velsatis.recording.recorder import Busy, Recorder
+from ddt4velsatis.car.vehicle import EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
 
 STATIC = Path(__file__).resolve().parent / "static"
 FILES = {
@@ -22,7 +22,7 @@ def public(signal):
     return {k: signal[k] for k in ("key", "label", "unit", "digits")}
 
 
-class Dashboard(ThreadingHTTPServer):
+class WebServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port, vehicle, demo, store):

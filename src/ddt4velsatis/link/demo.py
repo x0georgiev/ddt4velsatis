@@ -2,8 +2,7 @@
 import math
 import time
 
-from ddt4all.dashboard.readonly import ALLOWED_REQUESTS
-from ddt4all.dashboard.vehicle import find_request
+from ddt4velsatis.link.readonly import ALLOWED_REQUESTS
 
 DEMO_VIN = "VF1DEM00000000000"
 SCENARIOS = {
@@ -31,14 +30,14 @@ DRIVE = ((0, 0), (14, 0), (24, 45), (28, 47), (42, 90), (62, 92), (72, 125), (88
 KMH_PER_1000_RPM = (8, 16, 26, 37, 47, 56)
 
 
-def encode(data, item, value, frame):
-    """Write a displayed value into a frame: the inverse of EcuData.getDisplayValue."""
+def encode(data, position, value, frame):
+    """Write a displayed value into a frame: the inverse of Definition.text."""
     raw = round((value * data.divideby - data.offset) / data.step)
     raw = max(-(1 << (data.bitscount - 1)) if data.signed else 0, raw)
     raw = min((1 << (data.bitscount - (1 if data.signed else 0))) - 1, raw)
-    size = math.ceil((data.bitscount + item.bitoffset) / 8)
-    start = item.firstbyte - 1
-    shift = size * 8 - item.bitoffset - data.bitscount
+    size = math.ceil((data.bitscount + position.bitoffset) / 8)
+    start = position.firstbyte - 1
+    shift = size * 8 - position.bitoffset - data.bitscount
     mask = (1 << data.bitscount) - 1
     current = int.from_bytes(frame[start:start + size], "big")
     current = current & ~(mask << shift) | (raw & mask) << shift
@@ -161,8 +160,8 @@ class DemoTransport:
             return "6181" + DEMO_VIN.encode("ascii").hex() + "0000"
 
         ecu = self.ecus[address]
-        definition = find_request(ecu, command)
-        length = max([definition.minbytes] + [i.firstbyte for i in definition.dataitems.values()])
+        definition = ecu.find(command)
+        length = max([definition.minbytes] + [p.firstbyte for p in definition.positions.values()])
         frame = bytearray(length)
         frame[0], frame[1] = 0x61, int(command[2:4], 16)
         if command == "2194":
@@ -177,6 +176,6 @@ class DemoTransport:
         else:
             values = self.signals(self.clock() - self.started)
         for name, value in values.items():
-            if name in definition.dataitems:
-                encode(ecu.data[name], definition.dataitems[name], value, frame)
+            if name in definition.positions:
+                encode(ecu.values[name], definition.positions[name], value, frame)
         return frame.hex()

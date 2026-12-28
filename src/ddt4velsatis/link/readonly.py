@@ -1,4 +1,4 @@
-"""The only path from the dashboard to a car: an exact list of read requests.
+"""The only path from the app to a car: an exact list of read requests.
 
 DDT4All's own non-expert mode allows whole services, including 14 (clear faults).
 Here every request must match an (ECU address, bytes) pair listed below.

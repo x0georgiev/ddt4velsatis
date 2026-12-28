@@ -1,5 +1,5 @@
 """What a recorded log shows. The limits are rules of thumb, not Renault values."""
-from ddt4all.dashboard.vehicle import SIGNALS
+from ddt4velsatis.car.vehicle import SIGNALS
 
 OK, ATTENTION, UNKNOWN = "ok", "attention", "unknown"
 GAP = 3.5  # seconds without a reading that end a continuous stretch
