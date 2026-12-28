@@ -18,12 +18,12 @@ dev = ["pytest>=7"]
 ddt4velsatis = "ddt4velsatis.__main__:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+include = ["ddt4velsatis*"]
 
 [tool.setuptools.package-data]
 ddt4velsatis = ["web/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests", "."]
+pythonpath = [".", "tests"]
 addopts = "-q"

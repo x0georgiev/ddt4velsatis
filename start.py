@@ -44,7 +44,7 @@ def main():
         sys.exit("Нужен е Python 3.8 или по-нов: https://www.python.org/downloads/")
     if not is_ready():
         prepare()
-    variables = {**os.environ, "PYTHONPATH": str(FOLDER / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    variables = {**os.environ, "PYTHONPATH": str(FOLDER), "PYTHONDONTWRITEBYTECODE": "1"}
     app = subprocess.Popen([str(environment_python()), "-m", "ddt4velsatis", *sys.argv[1:]], cwd=str(FOLDER), env=variables)
     while True:
         try:

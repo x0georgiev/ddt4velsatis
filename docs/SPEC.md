@@ -119,7 +119,7 @@ If the engine unit does not match a definition file we have checked, live data s
 ## 5. Structure
 
 ```
-src/ddt4velsatis/
+ddt4velsatis/
   __main__.py         start the app
   settings.py         folders, last port
   link/
@@ -143,7 +143,7 @@ tools/
 tests/
 docs/SPEC.md
 start.bat  start.py  the double-click start
-README.md  license.txt  pyproject.toml
+README.md  LICENSE  pyproject.toml
 ```
 
 ### Python improvements
@@ -165,7 +165,7 @@ Before the old code is removed, we record what it does and test the new code aga
 
 ## 6. Credits and licence
 
-- `license.txt` (GPL-3.0) stays unchanged.
+- `LICENSE` (GPL-3.0, called `license.txt` in DDT4All) stays unchanged.
 - The README says: based on DDT4All by Cedric Paille and contributors, with a link to the project and the list of contributors now in `version.py`. It also says that this is a modified version and since when, which the licence requires. There is no credits page in the app.
 - Files that contain code taken from DDT4All say so at the top.
 - The full git history stays, with every author's commits.

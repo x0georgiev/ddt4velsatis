@@ -53,7 +53,7 @@ python tools/extract_database.py ecu.zip velsatis.zip
 
 ## Safety
 
-The app only reads. Every request must be on the exact list in `src/ddt4velsatis/link/readonly.py`; anything else is
+The app only reads. Every request must be on the exact list in `ddt4velsatis/link/readonly.py`; anything else is
 refused before it reaches the car. The after-sales code and the immobiliser data are deliberately not on it.
 
 Use it at your own risk. On a test drive, let a passenger operate the laptop.
@@ -82,4 +82,4 @@ The original program supports many more cars and adapters: <https://github.com/c
 
 ## Licence
 
-GPL-3.0-or-later, the same as DDT4All. See [license.txt](license.txt).
+GPL-3.0-or-later, the same as DDT4All. See [LICENSE](LICENSE).
