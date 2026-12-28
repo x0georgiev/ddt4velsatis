@@ -1,57 +1,22 @@
-### ddt4all specific
-/ecus/
-/logs/
-/btpDB/
-/checkBaseDDT/
-/EDT/
-/failures/
-/FlashingTimeAnalysis/
-/OdxSpecFiles/
-/vehicles/
-/venv/
-/zipper/
-*.htm
+# The ECU database comes from Renault's DDT2000: never publish it
 *.zip
-/images/
-/graphics/
-/Output/
-/json/
-/recordings/
-/$29/
-/Simulator/
-/utt_certificates/
-/TradConf/
-/TradConf.conf
-/parameters.xml
-/EcuList.xml
+/ecus/
 
-### Python generic ###
-# Byte-compiled / optimized / DLL files
+# Recordings and files of the original DDT4All
+/recordings/
+/json/
+/logs/
+/config.json
+
+# Python and tools
 __pycache__/
 *.py[cod]
-*$py.class
-
-### IDE generic ###
+*.egg-info/
+/build/
+/dist/
+/venv/
+/.venv/
+/.pytest_cache/
 /.vscode/
 /.idea/
-/dist/
-/.venv/
-
-# Others
-/build/
-/setup.py
-/setup.cfg
-/setup_tools/inno-win-setup/Output/
-/**/config.json
-/setup_tools/mac-os/build/
-/setup_tools/mac-os/dist/
-/.pytest_cache/
-*.egg
-*.egg-info
-.coverage
-coverage.xml
-/scripts/resources.qrc
-*.po~
-ddt4all-*.AppImage
-/.fast-agent/
-/.devin/
+.DS_Store

@@ -19,7 +19,7 @@ from ddt4velsatis.car.vehicle import (
     DEFINITION_FILES, EGR_SIGNALS, SIGNALS, SYSTEMS, WHEEL_SIGNALS, Vehicle, injector_code, relabel,
 )
 
-DATABASE = Path(__file__).resolve().parents[2] / "velsatis.zip"
+DATABASE = Path(__file__).resolve().parents[1] / "velsatis.zip"
 
 
 class FakeTransport:

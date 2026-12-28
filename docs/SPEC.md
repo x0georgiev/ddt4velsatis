@@ -1,6 +1,6 @@
 # ddt4velsatis: specification
 
-Status: approved 28 December 2026.
+Status: approved 28 December 2026. Steps 0 to 3 are done; step 4 is next.
 
 ## 1. Goal
 
@@ -38,7 +38,7 @@ The percentages are estimates.
 
 ### Packages
 
-| Package | Used by | Decision |
+| Package | Used by (in DDT4All) | Decision |
 |---|---|---|
 | `pyserial` | adapter connection | **Keep. The only one the app needs** |
 | `PyQt5`, `PyQtWebEngine` | old interface | Remove |
@@ -66,7 +66,7 @@ We make a small `velsatis.zip` from them. It stays on this computer and out of g
 | Живи данни, EGR и педал, Колела | Exist, demo only |
 | Кодове за грешки | Exists, demo only |
 | Пробег и дюзи | Exists, demo only |
-| Записи | Exists; add CSV export |
+| Записи | Exists, with CSV export |
 | **Блокове** (control units found in the car) | **New** |
 
 ### What we take from the old interface
@@ -80,7 +80,7 @@ We make a small `velsatis.zip` from them. It stays on this computer and out of g
 | Automatic reconnect | Keep, but only to the port you chose. The old code also tries every other port |
 | Read fault codes | Have it; extend to the other control units |
 | Clear fault codes | Yes, in step 8, see section 8 |
-| Record and export | Have it; add CSV |
+| Record and export | Have it, including CSV |
 | Full communication log | Keep. We need it to solve problems on the real car |
 | Hundreds of ECU screens | Replace later with one read-only "all values" view per control unit |
 | Manual commands, expert mode, writing | Drop, for safety |
@@ -121,7 +121,7 @@ If the engine unit does not match a definition file we have checked, live data s
 ```
 src/ddt4velsatis/
   __main__.py         start the app
-  settings.py         last port, folders
+  settings.py         folders, last port
   link/
     adapter.py        serial or WiFi port, AT commands, errors
     kline.py          KWP2000: start, switch control unit, request
@@ -182,7 +182,7 @@ Each step ends with a working app and passing tests. We stop and look after each
 | 5 | **First real connection**, parked, ignition on, engine off | The engine unit is identified; values look right |
 | 6 | **Engine running**, then a recorded test drive | A 5-minute recording without gaps |
 | 7 | **More control units:** the scan page, plus climate, dashboard, tyre pressure and parking brake | They are read on the real car |
-| 8 | **Extras:** CSV, all-values view, fault clearing, a Windows start file | |
+| 8 | **Extras:** all-values view, fault clearing, a Windows start file | |
 
 The clean-up is in step 3, before the car works, because the original remains on `master`. If our connection fails in step 5, we can start the original app to find out whether the adapter or our code is the problem.
 
@@ -193,7 +193,7 @@ The clean-up is in step 3, before the car works, because the original remains on
 - `documentation/`, including the ObdLink manuals and DoIP notes
 - old tests for removed code
 
-Not touched without asking: `ecu.zip`, `ecus/`, and your recordings in `json/dashboard_logs/`. The recordings will still open in the new app.
+Not touched without asking: `ecu.zip`, `ecus/`, and your recordings in `json/dashboard_logs/`. The recordings are copied to `recordings/`, where the new app keeps them.
 
 ## 8. Decisions made
 

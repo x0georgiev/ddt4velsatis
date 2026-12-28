@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from ddt4velsatis.car.definitions import Definition
-from .decoder_cases import fingerprint
+from decoder_cases import fingerprint
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "velsatis.zip"
 GOLDEN = json.loads((ROOT / "tests" / "golden" / "decoder.json").read_text(encoding="utf-8"))
 

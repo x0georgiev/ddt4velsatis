@@ -1,4 +1,2 @@
-*.py text eol=lf
-*.qrc text eol=lf
-resources_rc.py text eol=lf
 * text=auto
+*.py text eol=lf
