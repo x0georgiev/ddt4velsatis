@@ -1,4 +1,4 @@
-<p align="center"><img src="ddt4velsatis/web/static/car.svg" width="420" alt="Cartoon of a Renault Vel Satis from the front"></p>
+<p align="center"><img src="ddt4velsatis/web/static/car.svg" width="480" alt="Renault Vel Satis from the front"></p>
 
 # ddt4velsatis
 

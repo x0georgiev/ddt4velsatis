@@ -1,40 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 302" role="img" aria-label="Cartoon of a Renault Vel Satis from the front">
-  <defs>
-    <g id="behind">
-      <path d="M46 250h50v30q0 8-8 8H54q-8 0-8-8z" fill="#23262b"/>
-      <path d="M74 120L62 101Q56 94 42 95q-20 1-20 13 0 11 17 12l24 3z" fill="#aebfce"/>
-    </g>
-    <g id="half">
-      <path d="M46 153l14-19q5-6 12-2c24 13 42 31 54 55l-68 1q-10 0-11-10z" fill="#f7fafc"/>
-      <path d="M58 180l-2-24 10-12c18 10 32 22 42 36z" fill="#d5e0e9" stroke="none"/>
-      <circle cx="75" cy="163" r="12" fill="#8fa3b5" stroke-width="3"/>
-      <circle cx="75" cy="163" r="5.5" fill="#fff" stroke-width="2"/>
-      <path d="M114 167l50 5 11 23-49-7z" fill="#1b1e22" stroke-width="4"/>
-      <path d="M121 169l9 18M128.5 170l9 18M136 170.5l9 19M143.5 171.5l9 19M151 172l9 20M158 173l9 20" fill="none" stroke="#f2f5f8" stroke-width="3.2" stroke-linecap="butt"/>
-      <path d="M94 113q-10 6-20 18" fill="none" stroke-width="3"/>
-      <path d="M137 108c10 20 22 38 36 54" fill="none" stroke="#8ea2b4" stroke-width="3"/>
-      <rect x="74" y="207" width="20" height="8" rx="3" fill="#aebfce" stroke-width="2"/>
-      <circle cx="68" cy="248" r="8.5" fill="#f7fafc" stroke-width="3"/>
-    </g>
-  </defs>
-  <ellipse cx="200" cy="288" rx="172" ry="9" fill="#000" opacity=".14"/>
-  <g stroke="#14161a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#behind"/><use href="#behind" transform="matrix(-1 0 0 1 400 0)"/>
-    <path d="M66 124c12-38 26-68 42-90q8-11 26-13 66-10 132 0 18 2 26 13c16 22 30 52 42 90z" fill="#aebfce"/>
-    <path d="M86 122c10-32 21-58 33-76q5-8 16-9 65-9 130 0 11 1 16 9c12 18 23 44 33 76z" fill="#3c4a5a"/>
-    <path d="M130 100l30-56h22l-32 53zM166 96l28-53h9l-28 52z" fill="#fff" opacity=".28" stroke="none"/>
-    <path d="M32 194c-4-30 4-56 20-67 11-7 26-10 42-13q106-16 212 0c16 3 31 6 42 13 16 11 24 37 20 67l2 44q0 26-20 28H50q-20-2-20-28z" fill="#aebfce"/>
-    <path d="M112 108l64-5M196 102l70 3" fill="none" stroke-width="3"/>
-    <path d="M34 238l36-5q130 14 260 0l36 5-3 14q-4 14-17 14H54q-13 0-17-14z" fill="#23262b"/>
-    <path d="M96 246q104 9 208 0M94 254q106 9 212 0" fill="none" stroke="#5b6470" stroke-width="2.5"/>
-    <path d="M165 171q35-5 70 0" fill="none" stroke-width="3"/>
-    <use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 400 0)"/>
-    <path d="M33 198q167 17 334 0" fill="none" stroke-width="7"/>
-    <path d="M35 198q165 17 330 0" fill="none" stroke="#f2f5f8" stroke-width="2.8"/>
-    <path d="M200 170l12 17-12 17-12-17z" fill="#f7fafc" stroke-width="4"/>
-    <path d="M200 181l4.5 6-4.5 6-4.5-6z" fill="#8fa3b5" stroke-width="2"/>
-    <rect x="154" y="215" width="92" height="21" rx="2" fill="#fff" stroke-width="3"/>
-  </g>
-  <path d="M112 219h.1M122 220h.1M132 221h.1M112 227h.1M122 228h.1M132 229h.1M288 219h.1M278 220h.1M268 221h.1M288 227h.1M278 228h.1M268 229h.1" stroke="#5f7285" stroke-width="3" stroke-linecap="round"/>
-  <text x="200" y="231" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#14161a">VEL SATIS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 70 506 366" role="img" aria-label="Renault Vel Satis from the front">
+<defs>
+<linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b939c"/><stop offset=".25" stop-color="#4d545c"/><stop offset="1" stop-color="#3a4047"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d636d"/><stop offset=".45" stop-color="#8b8f99"/><stop offset="1" stop-color="#b3b5bd"/></linearGradient>
+<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4148"/><stop offset=".22" stop-color="#59616a"/><stop offset=".45" stop-color="#474e56"/><stop offset=".78" stop-color="#6b747e"/><stop offset=".93" stop-color="#4a5159"/><stop offset="1" stop-color="#2b3036"/></linearGradient>
+<linearGradient id="wing" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#23272c"/><stop offset=".45" stop-color="#59616a"/><stop offset="1" stop-color="#3a4047"/></linearGradient>
+<linearGradient id="nose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".4" stop-color="#7a848f"/><stop offset="1" stop-color="#3f454c"/></linearGradient>
+<linearGradient id="bumper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#666f79"/><stop offset=".3" stop-color="#4b525a"/><stop offset=".75" stop-color="#33383e"/><stop offset="1" stop-color="#22262a"/></linearGradient>
+<linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d3d8dd"/><stop offset="1" stop-color="#8b929a"/></linearGradient>
+<linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfdfe"/><stop offset=".5" stop-color="#d9e0e6"/><stop offset="1" stop-color="#aeb8c1"/></linearGradient>
+<linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15181b"/><stop offset="1" stop-color="#4c535a"/></linearGradient>
+<linearGradient id="badge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e6eaee"/><stop offset="1" stop-color="#a4acb4"/></linearGradient>
+<radialGradient id="lens" cx=".42" cy=".36" r=".65"><stop offset="0" stop-color="#e9eef2"/><stop offset=".35" stop-color="#8a959f"/><stop offset=".8" stop-color="#3b434b"/><stop offset="1" stop-color="#1d2125"/></radialGradient>
+<radialGradient id="fog" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#aeb7bf"/><stop offset="1" stop-color="#5c656d"/></radialGradient>
+<radialGradient id="ground"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".7" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<clipPath id="lampshape"><path d="M169 206Q155 206 144 210 130 216 121 225 117 231 116 242L115 281Q115 285 119 286L179 293 175 254Q170 230 169 206z"/></clipPath>
+<g id="tyre"><path d="M116 350h48v64q0 8-9 8h-22q-10 0-13-14-4-22-4-58z" fill="#17191b"/><path d="M120 392l10 25M126 388l10 32M133 390l9 31" stroke="#33373b" stroke-width="1.5" fill="none"/></g>
+<g id="mirror"><path d="M127 160Q131 157 146 157.5 157 158 160 166L166 171 160 178Q152 181 140 180 128 179 126 172 124 164 127 160z" fill="#2b3035"/><path d="M128 161Q134 158 146 158.5 155 159 158 165 142 162 127 168z" fill="#77818b"/></g>
+<g id="half">
+<path d="M171 163Q152 182 139 201 127 213 120 223 115 231 115 245L114 287 120 292H182L175 254Q168 215 169 193 170 176 180 164z" fill="url(#wing)"/>
+<path d="M171 167Q155 185 143 203L168 200Q168 178 176 166z" fill="#7d8791" opacity=".45"/>
+<path d="M169 206Q155 206 144 210 130 216 121 225 117 231 116 242L115 281Q115 285 119 286L179 293 175 254Q170 230 169 206z" fill="url(#lamp)" stroke="#1b1e21" stroke-width="2"/>
+<g clip-path="url(#lampshape)">
+<path d="M112 257Q145 253 180 259V296H112z" fill="#c3ccd4"/><path d="M123 259L126 288M129 259L132 288M135 259L138 288M141 259L144 288M147 259L150 288M153 259L156 288M159 259L162 288M165 259L168 288M171 259L174 288" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+<path d="M112 257Q145 253 177 259" fill="none" stroke="#7e8992" stroke-width="1"/>
+<circle cx="135" cy="244" r="14" fill="#eef2f5"/><circle cx="135" cy="244" r="11.5" fill="url(#lens)"/><path d="M127 239a9 9 0 0 1 8-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M151 233l14-1 3 23-16-1z" fill="#e8b48c" opacity=".75"/><path d="M155 233l1 21M159.5 233l1.5 21M151 240h15M151 247h16" stroke="#fff" stroke-width=".7" opacity=".8"/>
+<ellipse cx="136" cy="273" rx="12" ry="9" fill="#eef2f5" opacity=".9"/><ellipse cx="136" cy="273" rx="7" ry="5.5" fill="#97a3ad"/><ellipse cx="160" cy="275" rx="9" ry="8" fill="#eef2f5" opacity=".8"/><ellipse cx="160" cy="275" rx="5" ry="4.5" fill="#a5b0b9"/>
+<path d="M144 206L118 230V244L166 206z" fill="#fff" opacity=".55"/>
+</g>
+<path d="M176 254L270 259.500Q274 282 282 304L181 293z" fill="url(#dark)"/>
+<path d="M179.2 254.0Q180.7 273.6 185.2 293.1M190.2 254.6Q191.7 274.5 196.2 294.3M202.2 255.3Q204.2 275.5 209.2 295.7M214.2 256.0Q216.2 276.5 221.2 297.0M226.2 256.8Q228.4 277.6 233.7 298.4M238.2 257.5Q240.7 278.6 246.2 299.8M250.2 258.2Q252.9 279.6 258.7 301.1M261.2 258.8Q264.4 280.6 270.7 302.4" fill="none" stroke="#0c0e10" stroke-width="3" opacity=".55"/>
+<path d="M187 254.6Q188.5 274.5 193 294.3M199 255.3Q201.0 275.5 206 295.7M211 256.0Q213.0 276.5 218 297.0M223 256.8Q225.2 277.6 230.5 298.4M235 257.5Q237.5 278.6 243 299.8M247 258.2Q249.8 279.6 255.5 301.1M258 258.8Q261.2 280.6 267.5 302.4M268 259.4Q272.0 281.5 279 303.7" fill="none" stroke="url(#chrome)" stroke-width="2.8"/>
+<path d="M181 293L283 304.500Q275 283 270.5 259.5" fill="none" stroke="#f1f4f6" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M119 300q8-1 15 1l1 7q-9 0-16-2z" fill="#4b525a" stroke="#23272b" stroke-width=".9"/>
+<circle cx="147" cy="372" r="12" fill="#121416"/><circle cx="147" cy="372" r="9.5" fill="url(#fog)" stroke="#dfe4e8" stroke-width="1.2"/><path d="M147 364v16" stroke="#7a848d" stroke-width="1.5"/>
+<path d="M131 327h.1M132 337h.1M148 330h.1M149 340h.1M167 332h.1M168 342h.1M186 333.5h.1M187 343.5h.1M206 335h.1M207 345h.1M227 336h.1M228 346h.1" stroke="#aab3bb" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M205 175h22" stroke="#1b1e21" stroke-width="2" stroke-linecap="round"/>
+</g>
+</defs>
+<ellipse cx="345" cy="418" rx="250" ry="17" fill="url(#ground)"/>
+<use href="#tyre"/><use href="#tyre" transform="matrix(-1 0 0 1 690 0)"/>
+<use href="#mirror"/><use href="#mirror" transform="matrix(-1 0 0 1 690 0)"/>
+<path d="M168 168Q200 112 236 88 241 84 252 83 345 76 438 83 449 84 454 88 490 112 522 168z" fill="url(#roof)"/>
+<path d="M181 166Q207 116 242 91 247 88 256 87.5 345 82 434 87.5 443 88 448 91 483 116 509 166z" fill="#14171a"/>
+<path d="M192 163Q214 121 247 95 250 92.5 257 92 345 87 433 92 440 92.5 443 95 476 121 498 163 345 154 192 163z" fill="url(#glass)"/>
+<g opacity=".5"><path d="M250 162q0-26 6-34 14-9 28 0 6 8 7 32zM440 162q0-26-6-34-14-9-28 0-6 8-7 32z" fill="#6e6570"/><path d="M398 160q22-24 50 1" fill="none" stroke="#7d4a35" stroke-width="3.5"/></g>
+<path d="M333 87h27v12q-13 4-27 0z" fill="#3b4046"/><rect x="325" y="98" width="44" height="13" rx="6" fill="#7b818a"/>
+<path d="M192 163Q214 121 247 95 250 92.5 257 92L300 90Q262 122 236 160z" fill="#fff" opacity=".16"/>
+<path d="M114 284Q110 300 108 311 108 335 113 356 118 378 132 390 160 404 345 408 530 404 558 390 572 378 577 356 582 335 582 311 580 300 576 284z" fill="url(#bumper)"/>
+<path d="M114 284Q110 300 108 311 108 335 113 356 118 378 132 390 160 404 345 408 530 404 558 390 572 378 577 356 582 335 582 311 580 300 576 284z" fill="url(#side)"/>
+<path d="M176 256H514L509 295Q440 322 345 327 250 322 181 295z" fill="url(#nose)"/>
+<path d="M283 305Q318 322 345 325 372 322 407 305L419 260Q345 268 271 260z" fill="#8a949e" opacity=".28"/>
+<path d="M178 166Q169 178 169 198 170 226 176 254 260 261 345 262 430 261 514 254 520 226 521 198 521 178 512 166 345 152 178 166z" fill="url(#hood)" stroke="#16191c" stroke-width="1.3"/>
+<path d="M182 180Q345 160 508 180 516 200 514 214 345 188 176 214 174 196 182 180z" fill="#fff" opacity=".07"/>
+<path d="M176 254.500Q260 261.5 345 262.5 430 261.5 514 254.5" fill="none" stroke="#0e1012" stroke-width="2.6"/>
+<path d="M262 166Q318 163 345 158 400 160 448 167M345 158Q300 157 268 163" fill="none" stroke="#0e1012" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M150 360Q345 372 540 360L532 386Q470 397 345 398 220 397 158 386z" fill="#101214"/>
+<path d="M168 371Q345 381 522 371M168 378Q345 388 522 378M172 385Q345 395 518 385" fill="none" stroke="#3a4046" stroke-width="1.6"/>
+<use href="#half"/><use href="#half" transform="matrix(-1 0 0 1 690 0)"/>
+<path d="M108.5 310Q150 321 230 325 290 327.5 345 327.5 400 327.5 460 325 540 321 581.5 310" fill="none" stroke="#14171a" stroke-width="5"/>
+<path d="M108.5 309.500Q150 320 230 324 290 326.5 345 326.5 400 326.5 460 324 540 320 581.5 309.5" fill="none" stroke="#eef1f3" stroke-width="2.2"/>
+<path d="M333.5 266h23l12 23-12 23h-23l-12-23z" fill="#15181b" stroke="#dfe4e8" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M341 270.500h8L359 289l-10 18.500h-8L331 289z" fill="url(#badge)"/><path d="M345 280.500l5 8.5-5 8.5-5-8.500z" fill="#15181b"/>
+<rect x="261" y="337" width="168" height="38" rx="3" fill="#0f1113"/><rect x="263" y="339" width="164" height="34" rx="2" fill="#f7f8f9"/>
+<text x="345" y="363.5" text-anchor="middle" textLength="132" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#15181b">VEL SATIS</text>
 </svg>

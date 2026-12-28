@@ -1,12 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <g stroke="#14161a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M8 50h9v8H8zM47 50h9v8h-9z" fill="#14161a"/>
-    <path d="M10 24c3-8 6-13 9-17q13-3 26 0c3 4 6 9 9 17z" fill="#3c4a5a"/>
-    <path d="M3 36c0-7 2-11 7-12q22-5 44 0c5 1 7 5 7 12v10q0 6-5 6H8q-5 0-5-6z" fill="#aebfce"/>
-    <path d="M4 47.5h56q-1 4.5-4 4.5H8q-3 0-4-4.5z" fill="#14161a"/>
-    <path d="M5.5 31l4-4.5c5 2 8.5 6 10.5 11.5H6.5zM58.5 31l-4-4.5c-5 2-8.5 6-10.5 11.5h13.5z" fill="#fff" stroke-width="2.2"/>
-    <path d="M20 34.5h7l2 5h-8zM44 34.5h-7l-2 5h8z" fill="#14161a" stroke-width="1.5"/>
-    <path d="M22 35l1 4M25.5 35l1 4M42 35l-1 4M38.5 35l-1 4" stroke="#fff" stroke-width="1.5" stroke-linecap="butt"/>
-    <path d="M32 32l3.6 5.5L32 43l-3.6-5.5z" fill="#fff" stroke-width="2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="95 70 500 360">
+<defs><g id="h">
+<path d="M118 345h50v64q0 14-14 14h-16q-14 0-17-16z" fill="#15181b"/>
+<path d="M122 160q20-8 38 6l6 8-10 10q-34 4-36-10z" fill="#3a4047"/>
+</g><g id="f">
+<path d="M170 203Q132 208 119 228L113 286 181 296 175 254z" fill="#f4f7f9" stroke="#23282d" stroke-width="9" stroke-linejoin="round"/><circle cx="138" cy="246" r="14" fill="#59636d"/>
+<path d="M175 254l95 6 13 45-102-11z" fill="#15181b"/><path d="M190 256L198 295M208 256L217 297M226 256L236 299M244 256L255 301M262 256L273 303" stroke="#e8ecef" stroke-width="7"/>
+<circle cx="147" cy="370" r="12" fill="#f4f7f9"/>
+</g></defs>
+<use href="#h"/><use href="#h" transform="matrix(-1 0 0 1 690 0)"/>
+<path d="M165 172Q200 110 238 86 345 72 452 86 490 110 525 172z" fill="#3a4047"/>
+<path d="M190 166Q216 120 250 97 345 86 440 97 474 120 500 166z" fill="#b4bcc6"/>
+<path d="M172 163Q345 146 518 163 545 190 570 224L582 311Q582 360 560 388 530 406 345 408 160 406 130 388 108 360 108 311L120 224Q145 190 172 163z" fill="#4d555e"/>
+<path d="M178 166Q345 148 512 166 526 200 515 254 345 268 175 254 164 200 178 166z" fill="#66707a"/>
+<path d="M130 356Q345 372 560 356L548 388Q500 402 345 403 190 402 142 388z" fill="#15181b"/>
+<use href="#f"/><use href="#f" transform="matrix(-1 0 0 1 690 0)"/>
+<path d="M109 311Q200 328 345 328 490 328 581 311" fill="none" stroke="#e8ecef" stroke-width="6"/>
+<path d="M330 260h30l16 29-16 29h-30l-16-29z" fill="#15181b"/><path d="M345 265l15 24-15 24-15-24z" fill="#fff"/>
 </svg>
