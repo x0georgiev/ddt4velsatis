@@ -31,7 +31,7 @@ class ReadOnlyLink:
 
     def request(self, address, command):
         if command not in ALLOWED_REQUESTS.get(address, ()):
-            raise RequestBlocked("%s към блок %s не е разрешена заявка за четене" % (command, address))
+            raise RequestBlocked(f"{command} към блок {address} не е разрешена заявка за четене")
         with self._lock:
             reply = self._transport.request(address, command)
         reply = (reply or "").replace(" ", "").upper()

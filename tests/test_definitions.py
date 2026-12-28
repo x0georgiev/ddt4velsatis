@@ -25,6 +25,6 @@ def test_same_values_as_the_original(name):
         request = definition.requests[request]
         number = definition.raw(request, value, reply)
         digits = (definition.values[value].bitscount + 7) // 8 * 2
-        return definition.text(request, value, reply), None if number is None else "%0*x" % (digits, number)
+        return definition.text(request, value, reply), None if number is None else f"{number:0{digits}x}"
 
     assert fingerprint(name, content, decode) == GOLDEN[name]

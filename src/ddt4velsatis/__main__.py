@@ -37,9 +37,9 @@ def main(argv=None):
     try:
         server = WebServer(args.port, Vehicle(ReadOnlyLink(demo), ecus), demo, store)
     except OSError as error:
-        sys.exit("Порт %d не може да се използва (%s). Опитайте с --port 8766" % (args.port, error))
-    url = "http://127.0.0.1:%d/" % server.server_address[1]
-    print("Диагностика за Vel Satis (демо): %s\nНатиснете Ctrl+C за спиране." % url, flush=True)
+        sys.exit(f"Порт {args.port} не може да се използва ({error}). Опитайте с --port 8766")
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"Диагностика за Vel Satis (демо): {url}\nНатиснете Ctrl+C за спиране.", flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:

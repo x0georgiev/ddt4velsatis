@@ -65,4 +65,4 @@ class Recorder:
             self.last = {"id": log_id, "error": None}
         except Exception as error:  # the page must learn about any failure, whatever it is
             print("Грешка при записа:", repr(error))
-            self.last = {"id": log_id, "error": "Записът прекъсна преждевременно: %s" % error}
+            self.last = {"id": log_id, "error": f"Записът прекъсна преждевременно: {error}"}

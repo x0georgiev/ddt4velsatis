@@ -24,4 +24,5 @@ def extract(source, target):
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    print("%d control unit files written to %s" % (extract(*sys.argv[1:]), sys.argv[2]))
+    count = extract(*sys.argv[1:])
+    print(f"{count} control unit files written to {sys.argv[2]}")

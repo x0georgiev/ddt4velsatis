@@ -64,4 +64,4 @@ class FakeAdapter:
         if unit is None:
             return "NO DATA"
         default = {"81": "C1 EF 8F", "82": "C2", "10C0": "50 C0"}
-        return unit.get(command, default.get(command, "7F %s 11" % command[:2]))
+        return unit.get(command, default.get(command, f"7F {command[:2]} 11"))

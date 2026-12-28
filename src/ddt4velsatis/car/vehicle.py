@@ -97,7 +97,7 @@ class Vehicle:
             try:
                 replies[command] = self.link.request(address, command)
             except EcuError as error:
-                errors.append("%s: %s" % (command, error))
+                errors.append(f"{command}: {error}")
         values = {}
         for signal in signals:
             values[signal["key"]] = None
@@ -168,7 +168,7 @@ class Vehicle:
             if not code:
                 continue
             speed = raw("Régime 1 " + slot)
-            fault = _fault(names.get(code, "Код %04X" % code), "%04X" % code, raw("Panne présente " + slot) == 1)
+            fault = _fault(names.get(code, f"Код {code:04X}"), f"{code:04X}", raw("Panne présente " + slot) == 1)
             faults.append({**fault, "km": raw("Km parcourus avec panne " + slot), "times": raw("Occurence " + slot),
                            "rpm": None if speed is None else speed * 25})
         return {"count": count, "mil_km": lamps[0], "service_km": lamps[1], "faults": faults}
@@ -177,7 +177,7 @@ class Vehicle:
         reply = self.link.request(ENGINE, "21DAFF")
         codes = []
         for number in range(1, 5):
-            raw = self._raw(ENGINE, "21DAFF", "Corrections IMA - Injecteur %d" % number, reply)
+            raw = self._raw(ENGINE, "21DAFF", f"Corrections IMA - Injecteur {number}", reply)
             if raw is None:
                 raise EcuError("Непълен отговор")
             codes.append(injector_code(raw.to_bytes(6, "big")))
@@ -225,7 +225,7 @@ class Vehicle:
             frame = (data[:2] + record).hex()
             code = record[0] << 8 | record[1]
             present = ecu.text(request, present_key, frame)
-            faults.append(_fault(lists.get(code, "Код %04X" % code), "%04X" % code, present == "Yes"))
+            faults.append(_fault(lists.get(code, f"Код {code:04X}"), f"{code:04X}", present == "Yes"))
         return faults
 
     def _fault_flags(self, system, reply):

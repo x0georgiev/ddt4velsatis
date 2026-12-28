@@ -13,7 +13,7 @@ def cases(name, definition):
             continue
         size = max(i.get("firstbyte", 0) + (data[k].get("bitscount", 8) + i.get("bitoffset", 0) + 7) // 8 - 1
                    for k, i in items.items())
-        rng = random.Random("%s|%s" % (name, request["name"]))
+        rng = random.Random(f"{name}|{request['name']}")
         replies = [bytes(rng.getrandbits(8) for _ in range(size)) for _ in range(4)]
         replies += [b"\x00" * size, b"\xff" * size, replies[0][:size // 2]]
         for reply in replies:

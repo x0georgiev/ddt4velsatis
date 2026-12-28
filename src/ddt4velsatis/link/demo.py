@@ -171,7 +171,7 @@ class DemoTransport:
         elif command == "21DA00":
             values = {"Status IMA": 2}
         elif command == "21DAFF":
-            values = {"Corrections IMA - Injecteur %d" % (n + 1): int.from_bytes(code.encode("ascii"), "big")
+            values = {f"Corrections IMA - Injecteur {n + 1}": int.from_bytes(code.encode("ascii"), "big")
                       for n, code in enumerate(INJECTOR_CODES)}
         else:
             values = self.signals(self.clock() - self.started)

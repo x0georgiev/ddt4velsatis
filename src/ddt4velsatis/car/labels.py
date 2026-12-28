@@ -125,10 +125,10 @@ _ABS = {
     "LIS CAN - plausibilité EABS": "LIS CAN: недостоверни данни EABS",
 }
 for _code, _wheel in (("AVG", "преден ляв"), ("AVD", "преден десен"), ("ARG", "заден ляв"), ("ARD", "заден десен")):
-    _ABS["Défaut électrique - capteur " + _code] = "ABS сензор %s, електрическа неизправност" % _wheel
-    _ABS["Défaut plausibilité - capteur " + _code] = "ABS сензор %s, недостоверен сигнал" % _wheel
-    _ABS["Défaut double fréquence - capteur " + _code] = "ABS сензор %s, двойна честота" % _wheel
-    _ABS["Cible magnétique " + _code] = "Магнитен ABS пръстен, %s" % _wheel
+    _ABS["Défaut électrique - capteur " + _code] = f"ABS сензор {_wheel}, електрическа неизправност"
+    _ABS["Défaut plausibilité - capteur " + _code] = f"ABS сензор {_wheel}, недостоверен сигнал"
+    _ABS["Défaut double fréquence - capteur " + _code] = f"ABS сензор {_wheel}, двойна честота"
+    _ABS["Cible magnétique " + _code] = f"Магнитен ABS пръстен, {_wheel}"
 
 _AIRBAG = {
     "Alimentation du calculateur": "Захранване на управляващия блок на еърбега",
@@ -208,7 +208,7 @@ for _now, _stored, _part in (
     ("sortie relais servitude", "relais servitude", "Реле на допълнителните консуматори"),
     ("sortie gache hayon", "sortie gache hayon", "Ключалка на багажника"),
 ):
-    _body("%s, %s" % (_part, _SHORT_12V), "Défaut CC au 12 V " + _now, "Défaut mémo. CC 12 V " + _stored)
+    _body(f"{_part}, {_SHORT_12V}", "Défaut CC au 12 V " + _now, "Défaut mémo. CC 12 V " + _stored)
 _body("Мотор на блокировката на волана, прекъсване или късо", "Défaut CO CC moteur DAV", "Défaut mémo. CO CC moteur DAV")
 _body("EEPROM памет", "Défaut EEPROM", "Défaut mémo. EEPROM")
 _body("Предпазител габарити, дясно", "Défaut fusible lanterne droite", "Défaut mémo. fusible lanterne droite")
@@ -223,8 +223,8 @@ for _now, _stored, _door in (
     ("avant droite", "av droite", "предна дясна врата"), ("avant gauche", "av gauche", "предна лява врата"),
 ):
     for _kind, _problem in (("CC", "късо съединение"), ("CO", "прекъсната верига")):
-        _body("Инфрачервен сензор в дръжката, %s, %s" % (_door, _problem),
-              "Défaut IR poignée %s %s" % (_now, _kind), "Défaut mémo. IR poignée %s %s" % (_stored, _kind))
+        _body(f"Инфрачервен сензор в дръжката, {_door}, {_problem}",
+              f"Défaut IR poignée {_now} {_kind}", f"Défaut mémo. IR poignée {_stored} {_kind}")
 _body("Крушки на мигачите", "Défaut lampes clignotant", "Défaut mémo. lampes clignotant")
 _body("Габарити", "Défaut lanterne", "Défaut mémo. lanterne")
 _body("Индикатор на детското заключване", "Défaut LED_SECU_ENFANT", "Défaut mémo. LED_SECU_ENFANT")

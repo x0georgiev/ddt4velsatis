@@ -67,7 +67,7 @@ class Definition:
             if request.name == "ReadDTC":
                 return request
         if not matches:
-            raise KeyError("No definition for %s in %s" % (command, self.name))
+            raise KeyError(f"No definition for {command} in {self.name}")
         return matches[0]
 
     def raw(self, request, name, reply):
@@ -91,7 +91,8 @@ class Definition:
         if number is None:
             return None
         value = self.values[name]
-        plain = "%0*x" % ((value.bitscount + 7) // 8 * 2, number)
+        digits = (value.bitscount + 7) // 8 * 2
+        plain = f"{number:0{digits}x}"
         if value.bytesascii:
             return bytes.fromhex(plain).decode("utf-8", errors="ignore")
         if value.signed and value.bytescount in (1, 2):
@@ -103,7 +104,8 @@ class Definition:
             return None
         result = (number * float(value.step) + float(value.offset)) / float(value.divideby)
         if "." in value.format:
-            return "%.*f" % (len(value.format.split(".")[1]), result)
+            decimals = len(value.format.split(".")[1])
+            return f"{result:.{decimals}f}"
         return str(int(result)) if int(result) == result else str(result)
 
 

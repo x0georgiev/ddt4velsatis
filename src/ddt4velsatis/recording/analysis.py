@@ -16,7 +16,8 @@ def analyse(log):
 
 
 def clock(seconds):
-    return "%d:%02d" % divmod(int(seconds), 60)
+    minutes, rest = divmod(int(seconds), 60)
+    return f"{minutes}:{rest:02d}"
 
 
 def statistics(samples, key):
@@ -57,7 +58,7 @@ def result(name, status, detail, signal=None, spans=()):
 
 def times(spans):
     text = ", ".join(clock(a) for a, _ in spans[:3])
-    return "в " + text + (" и още %d пъти" % (len(spans) - 3) if len(spans) > 4 else " и още веднъж" if len(spans) > 3 else "")
+    return "в " + text + (f" и още {len(spans) - 3} пъти" if len(spans) > 4 else " и още веднъж" if len(spans) > 3 else "")
 
 
 def boost(samples):
@@ -70,12 +71,13 @@ def boost(samples):
     high = stretches(samples, keys, lambda v: v["boost"] > 1.4 and v["boost"] - v["boost_target"] > 0.3, 1.9)
     if low:
         gap = max(s["values"]["boost_target"] - s["values"]["boost"] for s in loaded)
-        return result("Налягане на турбото", ATTENTION, "До %.2f bar под зададеното, %s. Възможни причини: пробит маркуч, "
-                      "вакуум или управление на турбото, турбокомпресор." % (gap, times(low)), "boost", low)
+        return result("Налягане на турбото", ATTENTION, f"До {gap:.2f} bar под зададеното, {times(low)}. Възможни причини: пробит маркуч, "
+                      "вакуум или управление на турбото, турбокомпресор.", "boost", low)
     if high:
-        return result("Налягане на турбото", ATTENTION, "Над зададеното %s. Възможна причина: управление на турбото." % times(high),
+        return result("Налягане на турбото", ATTENTION, f"Над зададеното {times(high)}. Възможна причина: управление на турбото.",
                       "boost", high)
-    return result("Налягане на турбото", OK, "Следва зададеното. Най-високо: %.2f bar." % max(s["values"]["boost"] for s in loaded))
+    highest = max(s["values"]["boost"] for s in loaded)
+    return result("Налягане на турбото", OK, f"Следва зададеното. Най-високо: {highest:.2f} bar.")
 
 
 def rail_pressure(samples):
@@ -85,8 +87,8 @@ def rail_pressure(samples):
     off = stretches(samples, keys, lambda v: v["rpm"] > 600 and v["rail_target"] > 0
                     and abs(v["rail"] - v["rail_target"]) > 0.15 * v["rail_target"], 1.9)
     if off:
-        return result("Налягане в рейката", ATTENTION, "Над 15%% разлика от зададеното %s. Възможни причини: горивен филтър, "
-                      "помпа високо налягане, регулатор на налягането, обратка на дюзите." % times(off), "rail", off)
+        return result("Налягане в рейката", ATTENTION, f"Над 15% разлика от зададеното {times(off)}. Възможни причини: горивен филтър, "
+                      "помпа високо налягане, регулатор на налягането, обратка на дюзите.", "rail", off)
     return result("Налягане в рейката", OK, "Следва зададеното.")
 
 
@@ -99,9 +101,10 @@ def charging(samples):
     high = stretches(samples, keys, lambda v: v["rpm"] > 600 and v["battery"] > 15, 5)
     average = sum(volts) / len(volts)
     if low or high:
-        return result("Зареждане", ATTENTION, "%s напрежение при работещ двигател, средно %.1f V. Възможни причини: "
-                      "алтернатор, ремък, лоша връзка." % ("Ниско" if low else "Високо", average), "battery", low or high)
-    return result("Зареждане", OK, "Средно %.1f V при работещ двигател." % average)
+        level = "Ниско" if low else "Високо"
+        return result("Зареждане", ATTENTION, f"{level} напрежение при работещ двигател, средно {average:.1f} V. Възможни причини: "
+                      "алтернатор, ремък, лоша връзка.", "battery", low or high)
+    return result("Зареждане", OK, f"Средно {average:.1f} V при работещ двигател.")
 
 
 def coolant(samples):
@@ -111,13 +114,13 @@ def coolant(samples):
     first, last = found[0]["values"]["coolant"], found[-1]["values"]["coolant"]
     peak = max(s["values"]["coolant"] for s in found)
     if peak >= 110:
-        return result("Охладителна течност", ATTENTION, "Достигна %.0f °C. Спрете автомобила и открийте причината." % peak, "coolant",
+        return result("Охладителна течност", ATTENTION, f"Достигна {peak:.0f} °C. Спрете автомобила и открийте причината.", "coolant",
                       stretches(samples, ("coolant",), lambda v: v["coolant"] >= 110, 0))
     warm_up = running(samples, "coolant")
     if len(warm_up) > 1 and warm_up[-1]["t"] - warm_up[0]["t"] >= 900 and last < 70:
-        return result("Охладителна течност", ATTENTION, "Само %.0f °C след 15 минути. Възможна причина: термостат." % last,
+        return result("Охладителна течност", ATTENTION, f"Само {last:.0f} °C след 15 минути. Възможна причина: термостат.",
                       "coolant")
-    return result("Охладителна течност", OK, "От %.0f до %.0f °C, най-висока %.0f °C." % (first, last, peak))
+    return result("Охладителна течност", OK, f"От {first:.0f} до {last:.0f} °C, най-висока {peak:.0f} °C.")
 
 
 def cylinders(samples):
@@ -129,10 +132,11 @@ def cylinders(samples):
     average = [sum(s["values"][k] for s in idle) / len(idle) for k in keys]
     differences = [average[i] - (sum(average) - average[i]) / 3 for i in range(4)]
     worst = max(range(4), key=lambda i: abs(differences[i]))
-    if abs(differences[worst]) > 2.5:
-        return result("Баланс на цилиндрите", ATTENTION, "На празен ход цилиндър %d се различава от останалите с %+.1f mm³. "
-                      "Възможни причини: дюза, компресия." % (worst + 1, differences[worst]))
-    return result("Баланс на цилиндрите", OK, "Равномерен на празен ход, най-голяма разлика %.1f mm³." % abs(differences[worst]))
+    difference = differences[worst]
+    if abs(difference) > 2.5:
+        return result("Баланс на цилиндрите", ATTENTION, f"На празен ход цилиндър {worst + 1} се различава от останалите с {difference:+.1f} mm³. "
+                      "Възможни причини: дюза, компресия.")
+    return result("Баланс на цилиндрите", OK, f"Равномерен на празен ход, най-голяма разлика {abs(difference):.1f} mm³.")
 
 
 def fault_codes(log):
@@ -152,11 +156,12 @@ def fault_codes(log):
         new = {c for c in codes(log["health_end"]) - codes(log["health_start"]) if c[0] in readable_before}
     parts = []
     if faults:
-        parts.append("Открити: %d, от тях активни: %d." % (len(faults), sum(f["present"] for f in faults)))
+        present = sum(f["present"] for f in faults)
+        parts.append(f"Открити: {len(faults)}, от тях активни: {present}.")
     if new:
-        parts.append("Появили се по време на записа: %d." % len(new))
+        parts.append(f"Появили се по време на записа: {len(new)}.")
     if unread:
-        parts.append("Непрочетени: %s." % ", ".join(unread))
+        parts.append(f"Непрочетени: {', '.join(unread)}.")
     if faults:
         return result(name, ATTENTION, " ".join(parts))
     return result(name, UNKNOWN if unread else OK, " ".join(parts) or "Няма грешки в прочетените системи.")
@@ -170,6 +175,6 @@ def completeness(samples):
     missing = 100.0 * sum(v is None for v in cells) / max(1, len(cells))
     gaps = [b["t"] - a["t"] for a, b in zip(samples, samples[1:]) if b["t"] - a["t"] > GAP]
     if missing > 5 or gaps:
-        return result(name, ATTENTION, "Липсващи стойности: %.0f%%, прекъсвания: %d. Останалите резултати са по-малко надеждни."
-                      % (missing, len(gaps)))
-    return result(name, OK, "Измервания: %d, без прекъсвания." % len(samples))
+        return result(name, ATTENTION, f"Липсващи стойности: {missing:.0f}%, прекъсвания: {len(gaps)}. "
+                      "Останалите резултати са по-малко надеждни.")
+    return result(name, OK, f"Измервания: {len(samples)}, без прекъсвания.")
