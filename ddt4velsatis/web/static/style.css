@@ -61,8 +61,9 @@ label.card:focus-within { outline: 2px solid #000; outline-offset: 2px; }
 .strip::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; border-top: 1px solid #000; }
 .strip.red { justify-content: flex-start; }
 .strip b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--red); }
-#situation { width: calc(100% - 48px); max-width: 1072px; margin-bottom: 14px; padding: 8px 14px; border: 1px solid #000; background: #fff5dc; }
-#situation::before { display: none; }
+#situation, #recording.active { width: calc(100% - 48px); max-width: 1072px; margin-bottom: 14px; padding: 8px 14px; border: 1px solid #000; background: #fff5dc; }
+#recording.active { position: sticky; top: 8px; z-index: 5; background: #fde8e8; }
+#situation::before, #recording.active::before { display: none; }
 main { padding-top: 28px; padding-bottom: 64px; }
 main::before { content: ""; display: block; border-top: 1px solid #000; margin-bottom: 28px; margin-top: -28px; }
 
@@ -109,15 +110,20 @@ td small { display: block; color: var(--grey); font-size: 14px; }
 .size { position: absolute; top: 8px; right: 8px; min-height: 28px; padding: 7px; border-color: transparent; line-height: 0; }
 .size svg { width: 12px; height: 12px; fill: none; stroke: currentColor; }
 .size span { display: none; }
-dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: #fff; color: #000; }
+#full { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: #fff; color: #000; }
+#ended { width: 460px; max-width: calc(100% - 32px); padding: 24px; border: 1px solid #000; background: #fff; color: #000; }
+#ended::backdrop { background: rgb(0 0 0 / .35); }
+#ended h2 { margin: 0 0 8px; font-size: 20px; }
+#ended .buttons { margin-bottom: 0; }
+.button { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid #000; text-decoration: none; }
 html:has(dialog[open]) { overflow: hidden; }
-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
-dialog .row, dialog .row:first-child { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto 1fr; border: 1px solid #000; }
-dialog .row > div { border-right: 0; border-bottom: 1px solid #000; padding-right: 130px; }
-dialog .row > svg, dialog .row.last > svg { height: 100%; min-height: 0; }
-dialog .size { top: 14px; right: 14px; min-height: 40px; padding: 6px 14px; border-color: #000; line-height: inherit; }
-dialog .size svg { display: none; }
-dialog .size span { display: inline; }
+#full[open] { display: flex; flex-direction: column; gap: 12px; }
+#full .row, #full .row:first-child { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto 1fr; border: 1px solid #000; }
+#full .row > div { border-right: 0; border-bottom: 1px solid #000; padding-right: 130px; }
+#full .row > svg, #full .row.last > svg { height: 100%; min-height: 0; }
+#full .size { top: 14px; right: 14px; min-height: 40px; padding: 6px 14px; border-color: #000; line-height: inherit; }
+#full .size svg { display: none; }
+#full .size span { display: inline; }
 svg text { font-size: 12px; fill: var(--grey); font-variant-numeric: tabular-nums; }
 svg .now { fill: #000; font-weight: 600; }
 .base { stroke: var(--hair); }
@@ -143,12 +149,12 @@ svg .now { fill: #000; font-weight: 600; }
   .strip { padding-top: 10px; padding-bottom: 10px; }
   .row > div { padding-right: 44px; }
   .size { top: 10px; }
-  dialog { padding: 12px; }
-  dialog .row > div { display: block; padding-bottom: 12px; }
+  #full { padding: 12px; }
+  #full .row > div { display: block; padding-bottom: 12px; }
   .badge { grid-column: 1 / -1; margin-top: 2px; }
   .strip::before { left: 16px; right: 16px; }
   #ports { max-width: 100%; margin-left: 0; }
-  #situation { width: calc(100% - 32px); }
+  #situation, #recording.active { width: calc(100% - 32px); }
   nav { gap: 6px; } nav a { padding: 6px 10px; }
   .cells { grid-template-columns: repeat(2, 1fr); }
   .row { grid-template-columns: 1fr; }

@@ -31,7 +31,7 @@ const LIGHTS = { waiting: "", running: "off busy", ok: "on", failed: "off" };
 const LIVE_SECONDS = 300, GAP = 3.5;
 
 let info, signals, entered = false, step = 1, page = "", live = {}, generation = 0, faults = null, units = {};
-let status = { recording: null, last: null, connection: { state: "none", mode: "car", steps: [] } }, shown = "", dismissed = null, logCharts = null;
+let status = { recording: null, last: null, connection: { state: "none", mode: "car", steps: [] } }, shown = "", logCharts = null;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -376,14 +376,15 @@ async function connect() {
 /* Recording */
 
 function drawRecording() {
-  const { recording, last } = status, bar = $("recording"), readable = ["demo", "connected"].includes(status.connection.state);
+  const { recording } = status, bar = $("recording"), readable = ["demo", "connected"].includes(status.connection.state);
   drawConnection();
   $("record").querySelector("button").disabled = Boolean(recording) || !readable;
   $("seconds").disabled = $("scenario").disabled = Boolean(recording);
-  const state = recording ? `${recording.phase}` : last && last.id !== dismissed ? `done ${last.id}` : "";
+  const state = recording ? `${recording.phase}` : "";
   if (bar.dataset.state !== state) {
     bar.dataset.state = state;
     bar.hidden = !state;
+    bar.classList.toggle("active", Boolean(recording));
     if (recording) {
       const stop = el("button", {}, "Спри и запази");
       stop.disabled = recording.phase === "finishing";
@@ -391,15 +392,34 @@ function drawRecording() {
         stop.disabled = true;
         try { await api("/api/stop", {}); } catch (error) { problem(error); }
       });
-      bar.replaceChildren(el("p", {}, el("b", {}, "Запис "), el("span", { ariaLive: "off" })), stop);
-    } else if (last) {
-      bar.replaceChildren(el("p", {}, last.error || "Записът е запазен."),
-        last.id ? el("a", { href: `#logs/${last.id}` }, "Отвори анализа") : null);
+      bar.replaceChildren(el("p", {}, el("b", {}, "Тече запис "), el("span", { ariaLive: "off" })), stop);
     }
   }
   if (recording) bar.querySelector("span").textContent =
     recording.phase === "starting" ? "– първо се четат грешките" : recording.phase === "finishing" ? "– четене на грешките и запазване" :
       `${clock(recording.elapsed)} от ${clock(recording.planned)}`;
+  else announceEnd();
+}
+
+const ENDS = {
+  finished: ["Записът завърши", "Избраното време изтече. Записът е запазен."],
+  stopped: ["Записът е спрян", "Записът е спрян ръчно. Записаното дотук е запазено."],
+  lost: ["Записът спря: връзката прекъсна"],
+  error: ["Записът спря заради грешка"],
+};
+
+/* Once for each recording, also when the page was closed at the time it ended */
+function announceEnd() {
+  const { last } = status, dialog = $("ended");
+  if (!last || [localStorage.getItem("seen-recording"), dialog.dataset.ended].includes(String(last.ended))) return;
+  const [title, text] = ENDS[last.reason];
+  dialog.dataset.ended = last.ended;
+  $("ended-title").textContent = title;
+  $("ended-text").textContent = last.error || text;
+  $("ended-length").textContent = `Времетраене: ${clock(last.elapsed)} от ${clock(last.planned)}`;
+  $("ended-length").hidden = $("ended-open").hidden = !last.id;
+  $("ended-open").href = `#logs/${last.id}`;
+  if (!dialog.open) dialog.showModal();
 }
 
 async function readStatus() {
@@ -659,7 +679,6 @@ async function showLog(id) {
       [signals[s.key].label, format(s.key, s.min), format(s.key, s.avg), format(s.key, s.max), signals[s.key].unit]), [1, 2, 3]),
     el("h2", {}, "Кодове за грешки"), health ? faultTable(health) : el("p", {}, "Не са прочетени."));
   logCharts.show(log.samples);
-  if (status.last && status.last.id === id) { dismissed = id; drawRecording(); }
 }
 
 /* Pages */
@@ -726,11 +745,13 @@ async function start() {
   $("record").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
-      dismissed = status.last && status.last.id;
       status = await api("/api/record", { seconds: Number($("seconds").value) });
       drawRecording();
     } catch (error) { problem(error); }
   });
+  $("ended").addEventListener("close", () => localStorage.setItem("seen-recording", $("ended").dataset.ended));
+  $("ended-close").addEventListener("click", () => $("ended").close());
+  $("ended-open").addEventListener("click", () => $("ended").close());
   $("read-history").addEventListener("click", readHistory);
   $("scan").addEventListener("click", scan);
   $("read-faults").addEventListener("click", readFaults);

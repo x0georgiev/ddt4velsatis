@@ -52,6 +52,7 @@ class Recorder:
             while True:
                 elapsed = time.monotonic() - began
                 if elapsed >= seconds:
+                    self._state["elapsed"] = seconds
                     break
                 live = vehicle.read_live()
                 self.latest = live
@@ -64,11 +65,16 @@ class Recorder:
                     break
             self._state["phase"] = "finishing"
             self.store.append(log_id, {"type": "end", "reason": reason, "health": vehicle.health_check()})
-            self.last = {"id": log_id, "error": None}
+            self._end(log_id, reason)
         except AdapterLost as error:
             if log_id is not None:
                 self.store.append(log_id, {"type": "end", "reason": "lost", "health": None})
-            self.last = {"id": log_id, "error": f"{error}. Записаното дотук е запазено." if log_id else str(error)}
+            self._end(log_id, "lost", f"{error}. Записаното дотук е запазено." if log_id else str(error))
         except Exception as error:  # noqa: BLE001 - the page must learn about any failure, whatever it is
             print("Recording error:", repr(error))
-            self.last = {"id": log_id, "error": f"Записът прекъсна преждевременно: {error}"}
+            self._end(log_id, "error", f"Записът прекъсна преждевременно: {error}")
+
+    def _end(self, log_id, reason, error=None):
+        """What the page tells the user. The time of the end distinguishes one recording from the next."""
+        self.last = {"id": log_id, "reason": reason, "error": error, "ended": time.time(),
+                     "elapsed": self._state["elapsed"], "planned": self._state["planned"]}

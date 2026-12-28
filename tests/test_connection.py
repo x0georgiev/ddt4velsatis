@@ -345,6 +345,7 @@ def test_recording_from_the_car_through_the_server(link, tmp_path, monkeypatch):
         finish(server.recorder)
         wait_for(link, "lost")
         assert "Записаното дотук е запазено" in server.recorder.last["error"]
+        assert server.recorder.last["reason"] == "lost"
         log = server.store.load(server.recorder.last["id"])
         assert (log["mode"], log["scenario"], log["reason"]) == ("car", None, "lost") and log["samples"]
         assert call(server, "GET", "/api/logs/" + log["id"])[0] == 200

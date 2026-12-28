@@ -369,11 +369,12 @@ def test_recording(tmp_path):
         recorder.start(FakeVehicle(), 1, "demo", "healthy")
     finish(recorder)
     log = store.load(recorder.last["id"])
+    assert recorder.last["reason"] == "finished" and recorder.last["elapsed"] == recorder.last["planned"] == 0.2
     assert log["reason"] == "finished" and 5 <= len(log["samples"]) <= 11 and log["health_end"] is not None
 
     recorder.start(FakeVehicle(), 60, "demo", "healthy")
     recorder.stop(wait=True)
-    assert store.load(recorder.last["id"])["reason"] == "stopped"
+    assert store.load(recorder.last["id"])["reason"] == recorder.last["reason"] == "stopped"
 
 
 def test_a_failed_recording_is_reported_and_kept(tmp_path):
@@ -382,7 +383,7 @@ def test_a_failed_recording_is_reported_and_kept(tmp_path):
     recorder = Recorder(LogStore(tmp_path), interval=0.01)
     recorder.start(vehicle, 5, "demo", "healthy")
     finish(recorder)
-    assert "adapter unplugged" in recorder.last["error"]
+    assert "adapter unplugged" in recorder.last["error"] and recorder.last["reason"] == "error"
     assert len(LogStore(tmp_path).load(recorder.last["id"])["samples"]) == 3
 
 
