@@ -1,0 +1,285 @@
+{
+ "healthy": {
+  "connect": [
+   "ATZ",
+   "ATI"
+  ],
+  "select 7A": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "ATSH817AF1",
+    "ATSW96",
+    "ATWM817AF13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "session": {
+   "sent": [
+    "10C0"
+   ],
+   "result": false
+  },
+  "request 21A9": {
+   "sent": [
+    "21A9"
+   ],
+   "result": "61 A9 01 02 03 04"
+  },
+  "request 17FF00": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 00"
+  },
+  "request 21AA": {
+   "sent": [
+    "21AA"
+   ],
+   "result": "7F 21 22"
+  },
+  "select 01": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "82",
+    "ATSH8101F1",
+    "ATSW96",
+    "ATWM8101F13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "request ABS": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 01 50 35 41"
+  }
+ },
+ "first_fast_init_fails": {
+  "connect": [
+   "ATZ",
+   "ATI"
+  ],
+  "select 7A": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "ATSH817AF1",
+    "ATSW96",
+    "ATWM817AF13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATSP4",
+    "ATIIA7A",
+    "ATSI",
+    "ATSP5",
+    "ATFI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "session": {
+   "sent": [
+    "10C0"
+   ],
+   "result": false
+  },
+  "request 21A9": {
+   "sent": [
+    "21A9"
+   ],
+   "result": "61 A9 01 02 03 04"
+  },
+  "request 17FF00": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 00"
+  },
+  "request 21AA": {
+   "sent": [
+    "21AA"
+   ],
+   "result": "7F 21 22"
+  },
+  "select 01": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "82",
+    "ATSH8101F1",
+    "ATSW96",
+    "ATWM8101F13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "request ABS": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 01 50 35 41"
+  }
+ },
+ "only_slow_init_works": {
+  "connect": [
+   "ATZ",
+   "ATI"
+  ],
+  "select 7A": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "ATSH817AF1",
+    "ATSW96",
+    "ATWM817AF13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATSP4",
+    "ATIIA7A",
+    "ATSI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "session": {
+   "sent": [
+    "10C0"
+   ],
+   "result": false
+  },
+  "request 21A9": {
+   "sent": [
+    "21A9"
+   ],
+   "result": "61 A9 01 02 03 04"
+  },
+  "request 17FF00": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 00"
+  },
+  "request 21AA": {
+   "sent": [
+    "21AA"
+   ],
+   "result": "7F 21 22"
+  },
+  "select 01": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "82",
+    "ATSH8101F1",
+    "ATSW96",
+    "ATWM8101F13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATAT1",
+    "81"
+   ],
+   "result": true
+  },
+  "request ABS": {
+   "sent": [
+    "17FF00"
+   ],
+   "result": "57 01 50 35 41"
+  }
+ },
+ "control_unit_silent": {
+  "connect": [
+   "ATZ",
+   "ATI"
+  ],
+  "select 7A": {
+   "sent": [
+    "ATWS",
+    "ATE1",
+    "ATS1",
+    "ATL1",
+    "ATD1",
+    "ATSH817AF1",
+    "ATSW96",
+    "ATWM817AF13E",
+    "ATIB10",
+    "ATSTFF",
+    "ATAT0",
+    "ATH0",
+    "ATAL",
+    "ATSP5",
+    "ATFI",
+    "ATSP4",
+    "ATIIA7A",
+    "ATSI",
+    "ATSP5",
+    "ATFI",
+    "ATAT1"
+   ],
+   "result": false
+  }
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "AAPSoftV5.2_JR77ph2.json": {
+  "sha256": "adb06a189727d77bccd38d342c86eb0a6a0028c381463420044ba53ee9fd621f",
+  "values": 798
+ },
+ "AAP_CAN_V1.1.2_20120405T164632.json": {
+  "sha256": "9ea693640194ccaec7cce401792fb380d885d776c9dadea2a525e975809456de",
+  "values": 1295
+ },
+ "ABB_07_audio.json": {
+  "sha256": "cc55e247d3259103fba9d3f1901b2a6de711137607edf5d046743b0a8e730cb9",
+  "values": 329
+ },
+ "ABS_ESP_MK60_v18.json": {
+  "sha256": "ee51d37f466057e6ae1ab46e8bc2f61557388006e68ed527573ff80e80bb845c",
+  "values": 1043
+ },
+ "ACC_X73v2.json": {
+  "sha256": "e6d7f8f4ca06b9f8eec4cba15948585093abec45345b3ec1a238782dba1a2571",
+  "values": 1582
+ },
+ "ACU3_MK2_X74___X73.json": {
+  "sha256": "3b33d8fb5a544c7f860e9170307929fe42d242b1c8b52c7d97345af4647a81ee",
+  "values": 1085
+ },
+ "Add_Heater_V01.json": {
+  "sha256": "28363bf00fb14858ed1c3badecaee4f1162f7c7d0749914628532e864cf37d42",
+  "values": 238
+ },
+ "CAN_1.8.json": {
+  "sha256": "74ae9dd1749bfd424d64ad09fd0ccfb0687e1ff57bfb3d10641ea8a810fdae8c",
+  "values": 1995
+ },
+ "CAN_2.0.json": {
+  "sha256": "0d1ead8d1e8358ff727bed0879fea46e3f86c6c6ecb9f298e30c5d9573885f09",
+  "values": 196
+ },
+ "CAN_2.1.json": {
+  "sha256": "a4cfb7baf4237135b64f8052c77da5f0c3dfed8b93de7b952651436bd215a4e0",
+  "values": 5901
+ },
+ "CAN_250_kbds.json": {
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "values": 0
+ },
+ "Clim_X74_X73_Version_K.json": {
+  "sha256": "f28ac054460ae696517ce5b45e10098c7619be8349ab442c0055b3202bf35917",
+  "values": 1554
+ },
+ "Coslad_J84ph2_APVU_0101.json": {
+  "sha256": "bb68119c7324f442fed1bea059e775a4a66368eb8831ff3d5e0da079495afa7a",
+  "values": 441
+ },
+ "Coslad_M2S.json": {
+  "sha256": "282ffad4e4c7fbf78205c27f1e316533b3a0722d390b740f55e2cebaaa8133a6",
+  "values": 399
+ },
+ "EDC16_C___VC9M2S(Diag_K).json": {
+  "sha256": "f59407a466af539d602ac541eddee85b1d68480c44087e354e6977ee18917355",
+  "values": 9478
+ },
+ "EDC16_C___VCAeM2S(Diag_K).json": {
+  "sha256": "489eec35f66c7239dd5c21b29998523097760e67e245d2607e595474eca78b76",
+  "values": 10626
+ },
+ "EDC16_C___VCCM2S(Diag_K).json": {
+  "sha256": "7d819ca6c7f5ab9b99c431da0413dd60f9fa195d274432233daaf50489036752",
+  "values": 9548
+ },
+ "EDC_15C_C___VA1_a_VA5___IMA_evol1.json": {
+  "sha256": "223835b20a82744509d512d7a57e44e15b999c5f0462e4ac76e0bd6eca6e77b1",
+  "values": 6482
+ },
+ "EDC_15C_C___VB2___IMA_v1.3 - Copy.json": {
+  "sha256": "30f10e07816a44d8ed450abc635996910e1a9933924a24da21aed1c571846a00",
+  "values": 6587
+ },
+ "EDC_15C_C___VB2___IMA_v1.3.json": {
+  "sha256": "7f782ea06cdb748303af5b4577d2f96e99a1cb96a72fa9e15bd7c90f8c37513b",
+  "values": 6587
+ },
+ "EDC_15C_C___VB3___IMA_evol1.json": {
+  "sha256": "d051c9b8d481f67ed2f72ccc993a0fa72200291f317f6b38bc4b485ffd69da27",
+  "values": 6587
+ },
+ "EDC_15C_C___VC1__IMA_evol1.json": {
+  "sha256": "854b45cd375b5008423a3232da7bedd4f4db1bddb2f64f22f57a8a909eb39c95",
+  "values": 6601
+ },
+ "FPA_J84_B73_J81_V1.06.json": {
+  "sha256": "86c863bab7dd6468ad112ad9a43917cda3f5ee14e83dbc5a9c3ae98bfcf1943c",
+  "values": 2401
+ },
+ "HFCK_Kit_Main_Libre_Evolue_-Release_9.json": {
+  "sha256": "02789e23ec63615ffef8a85b121c900ff16cf19f02ddf4b5460fcac8e360f67c",
+  "values": 924
+ },
+ "M2S_30.json": {
+  "sha256": "5116c17aa18c7de790dc02c99585394690f3e885551a6e37cf628f70aa4ae842",
+  "values": 2401
+ },
+ "P9X_Euro4___(BF51_BF57)_AF__v3.0.json": {
+  "sha256": "a717c198165d338b21e7e09b3871982d4372c565f6b1da7646c237f706e653a1",
+  "values": 2128
+ },
+ "P9X_X73_EOBD_CHP_CCO_20090922T104444.json": {
+  "sha256": "5ab0ead85866361735a0206a9902a0a8a6712c89ba9a56f832e3335014bc8f7e",
+  "values": 2394
+ },
+ "P9X_X73_X81_Serial_Oil_Temperature_Protection_V2.json": {
+  "sha256": "9294e79d2623c97c1a7ee472362b6578ad851c0242f3236af29d651f25b42197",
+  "values": 2261
+ },
+ "P9X_X73_serial_CCO_20090922T104018.json": {
+  "sha256": "1a998ed32bb5e94881afd34dfa4097a25ff5197e0bbd8fd12287fdc24309ea36",
+  "values": 2527
+ },
+ "S2000Turbo___Soft_A5___Vdiag_04h.json": {
+  "sha256": "c03d61ff18c1e5e21af44d129c7c105c0d053a9cd75f9adc87764c17e85bbce1",
+  "values": 5754
+ },
+ "S3000_AC52_Can_1.json": {
+  "sha256": "4cc43cbcae9b66801411d76d87db09ba0cc9b06bba538f116b4a8a6c3846d85b",
+  "values": 3717
+ },
+ "SU2001__V1.json": {
+  "sha256": "13cc8fdae10481ec4fd3b8d791c981b19f36ee7b2e51fa789cb824fa5a10b96a",
+  "values": 1344
+ },
+ "UCE_SSPP.json": {
+  "sha256": "dc1db70faf95b6901cc72025a8fab8c9f6a312e52479afbc53fb04fb02b35eb3",
+  "values": 1008
+ },
+ "UCH___M2S_X74_et_X73.json": {
+  "sha256": "c197f153ee1c60b09c76befc12b2d69723b9b1acbb4c166956500f260ac0266a",
+  "values": 5558
+ },
+ "V4Y-M2S-Ph2.json": {
+  "sha256": "0f7991ebd0c11804c18f9f6777eb19cb32fd0f0594493c83da5c364ef43e5ad0",
+  "values": 2891
+ },
+ "V4Y__soft_serie_CDD_6155_X73J81.json": {
+  "sha256": "69abb1e9df1b6382ca6796d5c9344b1a2996512a631568bf57cd0fe67dce13f2",
+  "values": 2975
+ },
+ "can_v73_00.json": {
+  "sha256": "ffc3800688802f8d452906d26cf8fc4171c468865d114c19ed620fe1c50984e1",
+  "values": 2303
+ },
+ "su2001_B73-J81phII_V3.json": {
+  "sha256": "592a9eae742e355af33433567ee041fe44e32c9a43db18a82cb8b828f915ad4a",
+  "values": 1351
+ },
+ "tdbX73.json": {
+  "sha256": "428c59098d05aa55e85591f6abbbf21a535311c47b3029519744ce949c921d74",
+  "values": 609
+ },
+ "tdbX74_X73.json": {
+  "sha256": "fef9ac61c05e28c371edb3ae726305ecf7e2e49184fe83768afd637d0b3e5daf",
+  "values": 588
+ }
+}
