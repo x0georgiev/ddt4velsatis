@@ -49,6 +49,4 @@
 <path d="M108.5 309.500Q150 320 230 324 290 326.5 345 326.5 400 326.5 460 324 540 320 581.5 309.5" fill="none" stroke="#eef1f3" stroke-width="2.2"/>
 <path d="M333.5 266h23l12 23-12 23h-23l-12-23z" fill="#15181b" stroke="#dfe4e8" stroke-width="1.7" stroke-linejoin="round"/>
 <path d="M341 270.500h8L359 289l-10 18.500h-8L331 289z" fill="url(#badge)"/><path d="M345 280.500l5 8.5-5 8.5-5-8.500z" fill="#15181b"/>
-<rect x="261" y="337" width="168" height="38" rx="3" fill="#0f1113"/><rect x="263" y="339" width="164" height="34" rx="2" fill="#f7f8f9"/>
-<text x="345" y="363.5" text-anchor="middle" textLength="132" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#15181b">VEL SATIS</text>
 </svg>
