@@ -66,6 +66,7 @@ label.card:focus-within { outline: 2px solid #000; outline-offset: 2px; }
 #situation::before, #recording.active::before { display: none; }
 main { padding-top: 28px; padding-bottom: 64px; }
 main::before { content: ""; display: block; border-top: 1px solid #000; margin-bottom: 28px; margin-top: -28px; }
+#situation:not([hidden]) ~ main::before, #recording.active ~ main::before { border-top: 0; }
 
 .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
 .title form, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
