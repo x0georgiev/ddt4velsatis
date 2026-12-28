@@ -60,6 +60,8 @@ label.card:focus-within { outline: 2px solid #000; outline-offset: 2px; }
 .strip::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; border-top: 1px solid #000; }
 .strip.red { justify-content: flex-start; }
 .strip b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--red); }
+#situation { width: calc(100% - 48px); max-width: 1072px; margin-bottom: 14px; padding: 8px 14px; border: 1px solid #000; background: #fff5dc; }
+#situation::before { display: none; }
 main { padding-top: 28px; padding-bottom: 64px; }
 main::before { content: ""; display: block; border-top: 1px solid #000; margin-bottom: 28px; margin-top: -28px; }
 
@@ -145,6 +147,7 @@ svg .now { fill: #000; font-weight: 600; }
   .badge { grid-column: 1 / -1; margin-top: 2px; }
   .strip::before { left: 16px; right: 16px; }
   #ports { max-width: 100%; margin-left: 0; }
+  #situation { width: calc(100% - 32px); }
   nav { gap: 6px; } nav a { padding: 6px 10px; }
   .cells { grid-template-columns: repeat(2, 1fr); }
   .row { grid-template-columns: 1fr; }
