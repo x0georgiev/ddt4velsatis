@@ -34,19 +34,19 @@ def is_running(port):
 
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
-        if isinstance(stream, io.TextIOWrapper):  # some Windows consoles have no Cyrillic: show "?" instead of failing
+        if isinstance(stream, io.TextIOWrapper):  # some Windows consoles lack letters of a folder name: show "?" instead of failing
             stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="ddt4velsatis",
-                                     description="Диагностика за Vel Satis. Започва с демо данни.")
-    parser.add_argument("--database", type=Path, help="път до velsatis.zip")
-    parser.add_argument("--logs", type=Path, help="папка за записите")
+                                     description="Diagnostics for the Vel Satis. Starts with demo data.")
+    parser.add_argument("--database", type=Path, help="path to velsatis.zip")
+    parser.add_argument("--logs", type=Path, help="folder for the recordings")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--no-browser", action="store_true", help="без отваряне на браузъра")
+    parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
     args = parser.parse_args(argv)
 
     if args.port and is_running(args.port):
         url = f"http://127.0.0.1:{args.port}/"
-        print(f"Програмата вече работи: {url}")
+        print(f"The app is already running: {url}")
         if not args.no_browser:
             webbrowser.open(url)
         return
@@ -54,7 +54,7 @@ def main(argv=None):
     places = [args.database] if args.database else database_places()
     database = next((p for p in places if p.is_file()), None)
     if database is None:
-        sys.exit("Файлът velsatis.zip не е намерен. Търсено в: "
+        sys.exit("velsatis.zip was not found. Looked in: "
                  + ", ".join(dict.fromkeys(str(p.resolve()) for p in places)))
 
     ecus = load_definitions(database, DEFINITION_FILES)
@@ -64,9 +64,9 @@ def main(argv=None):
     try:
         server = WebServer(args.port, connection, store)
     except OSError as error:
-        sys.exit(f"Порт {args.port} не може да се използва ({error}). Опитайте с --port 8766")
+        sys.exit(f"Port {args.port} cannot be used ({error}). Try --port 8766")
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"Диагностика за Vel Satis: {url}\nНатиснете Ctrl+C за спиране.", flush=True)
+    print(f"Diagnostics for the Vel Satis: {url}\nPress Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:

@@ -70,5 +70,5 @@ class Recorder:
                 self.store.append(log_id, {"type": "end", "reason": "lost", "health": None})
             self.last = {"id": log_id, "error": f"{error}. Записаното дотук е запазено." if log_id else str(error)}
         except Exception as error:  # noqa: BLE001 - the page must learn about any failure, whatever it is
-            print("Грешка при записа:", repr(error))
+            print("Recording error:", repr(error))
             self.last = {"id": log_id, "error": f"Записът прекъсна преждевременно: {error}"}

@@ -1,12 +1,12 @@
 "use strict";
 
-/* The app is written in Bulgarian. In English, every text is translated as it appears on the page, using english.js.
+/* The texts are written in Bulgarian. In English, the default, every text is translated as it appears on the page, using english.js.
    The original is remembered, so the language can change at any moment without reading the car again. */
 
 const CYRILLIC = /[а-я]/i;
 const EXACT = new Map(), LOWER = new Map(), TEMPLATES = [], SHOWN = new WeakMap(), KNOWN = new Map();
 const ATTRIBUTES = ["title", "aria-label", "placeholder"];
-let language = localStorage.getItem("language") === "en" ? "en" : "bg";
+let language = localStorage.getItem("chosen-language") === "bg" ? "bg" : "en";
 
 for (const [text, english] of Object.entries(ENGLISH)) {
   if (text.includes("{}")) {
@@ -80,7 +80,6 @@ function showAll(root) {
 
 function setLanguage(chosen) {
   language = chosen;
-  localStorage.setItem("language", chosen);
   document.documentElement.lang = chosen;
   document.getElementById("language").value = chosen;
   showAll(document.body);
@@ -95,5 +94,8 @@ new MutationObserver((changes) => {
   }
 }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
 
-document.getElementById("language").addEventListener("change", (event) => setLanguage(event.target.value));
+document.getElementById("language").addEventListener("change", (event) => {
+  localStorage.setItem("chosen-language", event.target.value);
+  setLanguage(event.target.value);
+});
 setLanguage(language);

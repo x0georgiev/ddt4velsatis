@@ -42,5 +42,10 @@ def test_a_second_start_only_opens_the_page(tmp_path, monkeypatch, capsys):
     finally:
         server.shutdown()
         server.server_close()
-    assert opened == [f"http://127.0.0.1:{port}/"] and "вече работи" in capsys.readouterr().out
+    assert opened == [f"http://127.0.0.1:{port}/"] and "already running" in capsys.readouterr().out
     assert not app.is_running(port)
+
+
+def test_black_window_is_english():
+    for name in ("start.bat", "start.py", "ddt4velsatis/__main__.py"):
+        assert (ROOT / name).read_text(encoding="utf-8").isascii(), name

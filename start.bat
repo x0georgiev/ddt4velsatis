@@ -7,8 +7,8 @@ set "PY="
 py -3 -c "" >nul 2>nul && set "PY=py -3"
 if not defined PY python -c "" >nul 2>nul && set "PY=python"
 if not defined PY (
-  echo Python не е намерен.
-  echo Инсталирайте го от https://www.python.org/downloads/ и отбележете "Add python.exe to PATH".
+  echo Python was not found.
+  echo Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH".
   pause
   exit /b 1
 )

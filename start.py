@@ -27,13 +27,13 @@ def is_ready():
 
 
 def prepare():
-    print("Първо стартиране: подготовка, около минута. Нужен е интернет.", flush=True)
+    print("First start: getting ready, about a minute. This needs the internet.", flush=True)
     try:
         venv.create(ENVIRONMENT, clear=True, with_pip=True)
         subprocess.run([str(environment_python()), "-m", "pip", "install", "--quiet",
                         "--disable-pip-version-check", NEEDS], check=True)
     except (OSError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Подготовката не успя. Проверете интернет връзката и опитайте пак.\n{error}")
+        sys.exit(f"Getting ready failed. Check the internet connection and try again.\n{error}")
 
 
 def main():
@@ -41,7 +41,7 @@ def main():
         if isinstance(stream, io.TextIOWrapper):
             stream.reconfigure(errors="replace")
     if sys.version_info < (3, 8):  # noqa: UP036 - whoever starts this may have an older Python
-        sys.exit("Нужен е Python 3.8 или по-нов: https://www.python.org/downloads/")
+        sys.exit("Python 3.8 or later is needed: https://www.python.org/downloads/")
     if not is_ready():
         prepare()
     variables = {**os.environ, "PYTHONPATH": str(FOLDER), "PYTHONDONTWRITEBYTECODE": "1"}

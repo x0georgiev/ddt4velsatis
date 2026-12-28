@@ -53,4 +53,4 @@ class LogStore:
             try:
                 yield self.load(path.stem)
             except (KeyError, ValueError, TypeError, AttributeError):
-                print("Пропуснат е нечетим запис", path)
+                print("Skipped an unreadable recording:", path)

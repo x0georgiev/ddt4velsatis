@@ -1,7 +1,7 @@
 # ddt4velsatis
 
 Diagnostics for one car: a Renault Vel Satis (X73), 2003, 2.2 dCi, 150 PS. It opens in the browser, in
-Bulgarian or English: choose the language at the top right.
+English or Bulgarian: choose the language at the top right.
 
 **Based on [DDT4All](https://github.com/cedricp/ddt4all) by Cedric Paille and contributors.** See
 [Credits](#credits).
@@ -68,7 +68,7 @@ pytest
 `tests/golden/` holds recordings of how the original DDT4All code decodes values and talks to an adapter. The new code
 is tested against them.
 
-The app is written in Bulgarian. `web/static/english.js` holds the English for every text, and `tests/test_language.py`
+English is the default language, but the texts in the code are Bulgarian. `web/static/english.js` holds the English for every text, and `tests/test_language.py`
 fails when one is missing.
 
 ## Credits
