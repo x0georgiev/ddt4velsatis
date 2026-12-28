@@ -10,7 +10,9 @@ LOW_BOOST_READINGS = 3
 EGR_READINGS = 5
 WHEEL_READINGS = 3
 
-# VA, VB2, VB3 and VC1 variants of the EDC15C share the layout of every signal used below
+# The variants of the EDC15C store every signal used below in the same place, so one definition serves them all
+ENGINE_FILES = {"EDC_15C_C___VA1_a_VA5___IMA_evol1.json", "EDC_15C_C___VB2___IMA_v1.3.json",
+                "EDC_15C_C___VB3___IMA_evol1.json", "EDC_15C_C___VC1__IMA_evol1.json"}
 SYSTEMS = (
     {"address": "7A", "name": "Двигател", "file": "EDC_15C_C___VB2___IMA_v1.3.json", "faults": "17FF00"},
     {"address": "01", "name": "ABS / ESP", "file": "ABS_ESP_MK60_v18.json", "faults": "17FF00"},

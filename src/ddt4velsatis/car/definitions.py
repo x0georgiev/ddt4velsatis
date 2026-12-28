@@ -109,6 +109,12 @@ class Definition:
         return str(int(result)) if int(result) == result else str(result)
 
 
+def load_index(database):
+    """The list of control units in the database, with the versions each file is for."""
+    with zipfile.ZipFile(database) as archive:
+        return json.loads(archive.read("db.json"))
+
+
 def load_definitions(database, files):
     """Read the named definition files from velsatis.zip (or the full ecu.zip): {key: Definition}."""
     with zipfile.ZipFile(database) as archive:

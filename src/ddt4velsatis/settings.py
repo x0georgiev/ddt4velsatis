@@ -1,4 +1,5 @@
-"""Where the app keeps its files."""
+"""Where the app keeps its files, and what it remembers."""
+import json
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2]
@@ -18,3 +19,29 @@ def database_places():
 
 def recordings_folder():
     return data_folder() / "recordings"
+
+
+def log_folder():
+    """Everything exchanged with the adapter, to find out what went wrong."""
+    return data_folder() / "logs"
+
+
+class Settings:
+    """The adapter used last."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def _load(self):
+        try:
+            content = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return content if isinstance(content, dict) else {}
+
+    def get(self, name):
+        return self._load().get(name)
+
+    def save(self, **values):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({**self._load(), **values}, indent=1), encoding="utf-8")

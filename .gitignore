@@ -4,6 +4,7 @@
 
 # Recordings and files of the original DDT4All
 /recordings/
+/settings.json
 /json/
 /logs/
 /config.json

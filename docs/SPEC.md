@@ -1,6 +1,6 @@
 # ddt4velsatis: specification
 
-Status: approved 28 December 2026. Steps 0 to 3 are done; step 4 is next.
+Status: approved 28 December 2026. Steps 0 to 4 are done; step 5, the first real connection, is next.
 
 ## 1. Goal
 
@@ -110,7 +110,7 @@ If the engine unit does not match a definition file we have checked, live data s
 1. **An exact list of allowed requests.** Everything sent to a control unit must be on the list in `readonly.py`. This exists today and stays. The real connection adds only:
    - `2180`: identification
    - `10C0`: open the diagnostic session, as DDT4All does
-   - `81` / `82` / `3E`: start, end and keep alive the communication
+   - `81` / `82`: start and end the communication. The adapter itself keeps it alive with `3E`
 2. **A second check in the adapter code.** It accepts only its own fixed `AT` commands and approved requests. No page can send free text.
 3. **No writing** (`3B`, `2E`, `30`, `31`, `27`) anywhere in the code. Clearing faults (`14`) is the only exception, from step 8, through its own confirmed action and never through the reading path.
 4. The server is reachable only from this computer (already in place).
@@ -127,6 +127,7 @@ src/ddt4velsatis/
     kline.py          KWP2000: start, switch control unit, request
     readonly.py       the allowed requests
     demo.py           the simulated car
+    connection.py     demo or real car, the connection steps, reconnecting
   car/
     definitions.py    load velsatis.zip, decode values
     identify.py       which control unit and version is this
@@ -145,7 +146,7 @@ README.md  license.txt  pyproject.toml
 
 ### Python improvements
 
-- **One place talks to the car.** Today each open browser tab triggers its own reads. On the K-line (10.4 kbit/s) that would be slow, so one background reader will ask the car and all pages will share its answers.
+- **One place talks to the car.** Today each open browser tab triggers its own reads. On the K-line (10.4 kbit/s) that would be slow, so only one read runs at a time and open tabs share its answers.
 - **No global state.** DDT4All keeps the connection, settings and errors in shared variables in `options.py`. We use one connection object instead.
 - **Real errors instead of text.** The old adapter code returns strings such as `WRONG RESPONSE`, which callers must search for. We raise clear exceptions.
 - **A smaller decoder.** The old one also handles XML, editing and writing. We need JSON and reading only.

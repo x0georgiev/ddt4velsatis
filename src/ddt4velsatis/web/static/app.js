@@ -25,11 +25,12 @@ const LIVE = {
   ] },
 };
 const RESULTS = { ok: "В норма", attention: "За проверка", unknown: "Без оценка" };
-const REASONS = { finished: "Завършен", stopped: "Спрян ръчно", interrupted: "Прекъснат" };
+const REASONS = { finished: "Завършен", stopped: "Спрян ръчно", interrupted: "Прекъснат", lost: "Прекъсната връзка" };
+const STEP = { waiting: "–", running: "Проверява се…", ok: "Готово", failed: "Неуспешно" };
 const LIVE_SECONDS = 300, GAP = 3.5;
 
 let info, signals, page = "", live = {}, generation = 0, faults = null;
-let status = { recording: null, last: null }, dismissed = null, logCharts = null;
+let status = { recording: null, last: null, connection: { state: "demo", mode: "demo", steps: [] } }, shown = "", dismissed = null, logCharts = null;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -251,18 +252,80 @@ class LivePage {
       problem(live.errors.length ? new Error(`Част от данните не са прочетени: ${live.errors.join(", ")}`) : null);
       this.draw(live.warnings);
     } catch (error) {
-      if (page === this.name) problem(error);
+      if (page !== this.name || mine !== generation) return;
+      problem(status.connection.state === "lost" ? null : error); // the line at the top already says it
+      // Never leave an old value looking as if it were live
+      if (this.samples.length && !this.samples[this.samples.length - 1].gap) {
+        this.samples.push({ t: performance.now() / 1000, values: {}, gap: true });
+        this.draw();
+      }
     } finally {
       this.reading = false;
     }
   }
 }
 
+/* Connection */
+
+function clearData(note) {
+  generation++; faults = null;
+  for (const item of Object.values(live)) { item.samples = []; item.draw(); }
+  $("history-result").replaceChildren();
+  $("faults-csv").disabled = true;
+  $("faults-status").textContent = $("history-status").textContent = note;
+  drawFaults();
+}
+
+function drawConnection() {
+  const { state, mode, address, adapter, error, steps } = status.connection, busy = Boolean(status.recording);
+  const active = ["connecting", "connected", "lost"].includes(state);
+  $("connect-now").disabled = $("refresh").disabled = $("ports").disabled = $("wifi").disabled = active || busy;
+  $("use-demo").disabled = $("disconnect").disabled = busy;
+  const now = JSON.stringify(status.connection);
+  if (now === shown) return;
+  const before = shown ? JSON.parse(shown).mode : mode;
+  shown = now;
+  if (before !== mode) clearData("Източникът на данни е сменен. Прочетете данните отново.");
+  $("source").textContent = { demo: "Демо данни, няма свързан автомобил", connecting: "Свързване с автомобила…",
+    connected: `Свързан автомобил през ${adapter} (${address})`, lost: "Връзката прекъсна. Опит за ново свързване…",
+    none: "Няма връзка с автомобила" }[state];
+  $("source").className = state === "lost" ? "red" : "";
+  $("situation").hidden = state !== "demo";
+  $("use-demo").hidden = state !== "none";
+  $("disconnect").hidden = !active;
+  $("steps").replaceChildren(table(["Стъпка", "Състояние", "Подробности"], steps.map((s) => [
+    s.name, el("td", { className: s.state === "failed" ? "nowrap red" : "nowrap" }, STEP[s.state]), s.detail])));
+  $("steps").hidden = state === "demo" || !steps.some((s) => s.state !== "waiting");
+  $("connection-error").textContent = error || "";
+  $("connection-error").hidden = !error;
+}
+
+async function readPorts() {
+  try {
+    const { ports, last } = await api("/api/ports"), select = $("ports"), chosen = select.value || last;
+    select.replaceChildren(...ports.map((p) => el("option", { value: p.address }, p.name)), el("option", { value: "wifi" }, "WiFi адаптер"));
+    select.value = ports.some((p) => p.address === chosen) ? chosen : ports.length && !(last || "").includes(":") ? ports[0].address : "wifi";
+    if (!$("wifi").value) $("wifi").value = (last || "").includes(":") ? last : "192.168.0.10:35000";
+    $("wifi").hidden = select.value !== "wifi";
+    $("no-ports").hidden = ports.length > 0;
+  } catch (error) { problem(error); }
+}
+
+async function changeConnection(path, body = {}) {
+  try {
+    status = await api(path, body);
+    problem(null);
+    drawRecording();
+  } catch (error) { problem(error); }
+}
+
 /* Recording */
 
 function drawRecording() {
-  const { recording, last } = status, bar = $("recording");
-  $("record").querySelector("button").disabled = $("seconds").disabled = $("scenario").disabled = Boolean(recording);
+  const { recording, last } = status, bar = $("recording"), readable = ["demo", "connected"].includes(status.connection.state);
+  drawConnection();
+  $("record").querySelector("button").disabled = Boolean(recording) || !readable;
+  $("seconds").disabled = $("scenario").disabled = Boolean(recording);
   const state = recording ? `${recording.phase}` : last && last.id !== dismissed ? `done ${last.id}` : "";
   if (bar.dataset.state !== state) {
     bar.dataset.state = state;
@@ -317,7 +380,7 @@ function drawFaults() {
     const mine = input.value.trim().toUpperCase();
     localStorage.setItem("vin", mine);
     verdict.textContent = !faults.vin ? faults.vin_error :
-      info.mode === "demo" ? "Демо автомобилът е с измислен VIN и няма да съвпадне с вашия." :
+      status.connection.mode === "demo" ? "Демо автомобилът е с измислен VIN и няма да съвпадне с вашия." :
       mine.length !== 17 ? "Въведете всички 17 знака за сравнение. Вашият VIN остава само в този браузър." :
       mine === faults.vin ? "VIN в блока на двигателя съвпада." :
       "VIN не съвпада. Блокът на двигателя може да е от друг автомобил.";
@@ -380,7 +443,7 @@ function drawHistory({ mileage, injectors }) {
   if (injectors.error) parts.push(el("p", { className: "red" }, `Не може да се прочете: ${injectors.error}`));
   else parts.push(table(["Дюза", "Код в управляващия блок"], injectors.codes.map((code, i) => [String(i + 1), code])),
     el("p", { className: "note" }, `Състояние на кодовете: ${injectors.status.toLowerCase()}. Сравнете ги с кодовете, отпечатани върху самите дюзи.`));
-  if (info.mode === "demo") parts.push(el("p", { className: "note" }, "Демо: пробегът и кодовете са измислени."));
+  if (status.connection.mode === "demo") parts.push(el("p", { className: "note" }, "Демо: пробегът и кодовете са измислени."));
   $("history-result").replaceChildren(...parts);
 }
 
@@ -411,7 +474,7 @@ async function showLogs() {
   $("logs").replaceChildren(el("div", { className: "title" }, el("h1", {}, "Записи")),
     list.length ? table(["Записано", "Източник", "Времетраене", "Анализ", ""], list.map((log) => [
       el("td", { className: "nowrap" }, when(log.started)), source(log),
-      `${clock(log.seconds)}${log.reason === "interrupted" ? " (прекъснат)" : ""}`,
+      `${clock(log.seconds)}${["interrupted", "lost"].includes(log.reason) ? " (прекъснат)" : ""}`,
       log.attention.length ? el("td", { className: "red" }, `За проверка: ${log.attention.join(", ").toLowerCase()}`) :
         log.not_judged ? `Няма отклонения, проверки без оценка: ${log.not_judged}` : "Няма отклонения",
       el("a", { href: `#logs/${log.id}` }, "Отвори")])) :
@@ -455,13 +518,14 @@ async function showLog(id) {
 
 async function route() {
   const [name, id] = location.hash.slice(1).split("/");
-  const next = ["monitor", "egr", "wheels", "faults", "history", "logs"].includes(name) ? name : "monitor";
+  const next = ["connection", "monitor", "egr", "wheels", "faults", "history", "logs"].includes(name) ? name : "monitor";
   if (next !== page) problem(null);
   page = next;
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== page;
   for (const link of document.querySelectorAll("nav a"))
     link.hash === `#${page}` ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
   if (live[page]) { live[page].draw(); live[page].read(); }
+  if (page === "connection") readPorts();
   if (page === "logs") {
     try { await (id ? showLog(id) : showLogs()); } catch (error) { $("logs").replaceChildren(el("a", { href: "#logs" }, "Всички записи")); problem(error); }
   }
@@ -483,13 +547,17 @@ async function start() {
   $("scenario").addEventListener("change", async () => {
     try {
       await api("/api/scenario", { scenario: $("scenario").value });
-      generation++; faults = null;
-      for (const item of Object.values(live)) { item.samples = []; item.draw(); }
-      $("history-result").replaceChildren();
-      $("faults-csv").disabled = true; $("faults-status").textContent = "Ситуацията е сменена. Прочетете грешките отново.";
-      drawFaults();
+      clearData("Ситуацията е сменена. Прочетете данните отново.");
     } catch (error) { problem(error); }
   });
+  $("ports").addEventListener("change", () => { $("wifi").hidden = $("ports").value !== "wifi"; });
+  $("refresh").addEventListener("click", readPorts);
+  $("connect").addEventListener("submit", (event) => {
+    event.preventDefault();
+    changeConnection("/api/connect", { address: $("ports").value === "wifi" ? $("wifi").value.trim() : $("ports").value });
+  });
+  $("disconnect").addEventListener("click", () => changeConnection("/api/disconnect"));
+  $("use-demo").addEventListener("click", () => changeConnection("/api/demo"));
   $("record").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {

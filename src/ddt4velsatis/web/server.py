@@ -1,12 +1,16 @@
 """A small web server for the app, reachable from this computer only."""
 import json
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ddt4velsatis.recording.analysis import analyse
-from ddt4velsatis.link.demo import SCENARIOS
-from ddt4velsatis.recording.recorder import Busy, Recorder
 from ddt4velsatis.car.vehicle import EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
+from ddt4velsatis.link.adapter import AdapterLost, list_ports, wifi_address
+from ddt4velsatis.link.connection import MESSAGES, NotConnected
+from ddt4velsatis.link.demo import SCENARIOS
+from ddt4velsatis.recording.analysis import analyse
+from ddt4velsatis.recording.recorder import Busy, Recorder
 
 STATIC = Path(__file__).resolve().parent / "static"
 FILES = {
@@ -16,6 +20,9 @@ FILES = {
 }
 MAX_BODY = 4096
 MAX_SECONDS = 2 * 60 * 60
+PAGES = {"/api/live": "read_live", "/api/egr": "read_egr", "/api/wheels": "read_wheels",
+         "/api/history": "read_history", "/api/faults": "health_check"}
+SHARED = ("read_live", "read_egr", "read_wheels")
 
 
 def public(signal):
@@ -25,10 +32,30 @@ def public(signal):
 class WebServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port, vehicle, demo, store):
-        self.vehicle, self.demo, self.store = vehicle, demo, store
-        self.recorder = Recorder(vehicle, store)
+    def __init__(self, port, connection, store):
+        self.connection, self.store = connection, store
+        self.recorder = Recorder(store)
+        self._reading = threading.Lock()
+        self._latest = {}
         super().__init__(("127.0.0.1", port), Handler)
+
+
+    def read(self, name):
+        """Read one page's data. The car answers one question at a time, so open tabs share the readings."""
+        with self._reading:
+            vehicle = self.connection.vehicle
+            known = self._latest.get(name)
+            if name in SHARED and known and known[0] is vehicle and time.monotonic() - known[1] < 0.5:
+                return known[2]
+            data = getattr(vehicle, name)()
+            self._latest[name] = vehicle, time.monotonic(), data
+            return data
+
+    def forget(self):
+        self._latest = {}
+
+    def status(self):
+        return {**self.recorder.status(), "connection": self.connection.status()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,25 +89,27 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = FILES[self.path]
             return self.reply(200, (STATIC / name).read_bytes(), content_type)
         if self.path == "/api/info":
-            return self.reply(200, {"mode": "demo", "scenarios": SCENARIOS, "scenario": server.demo.scenario,
+            return self.reply(200, {"scenarios": SCENARIOS, "scenario": server.connection.demo.scenario,
                                     "signals": [public(s) for s in SIGNALS],
                                     "other_signals": [public(s) for s in EGR_SIGNALS + WHEEL_SIGNALS + EXTRA],
                                     "folder": str(server.store.folder)})
         if self.path == "/api/status":
-            return self.reply(200, server.recorder.status())
-        if self.path == "/api/live":
-            # While recording, share its readings: the car is asked only once
-            live = server.recorder.latest if server.recorder.active else server.vehicle.read_live()
-            return self.reply(200, live)
-        pages = {"/api/egr": server.vehicle.read_egr, "/api/wheels": server.vehicle.read_wheels,
-                 "/api/history": server.vehicle.read_history}
-        if self.path in pages:
+            return self.reply(200, server.status())
+        if self.path == "/api/ports":
+            return self.reply(200, {"ports": list_ports(), "last": server.connection.settings.get("address")})
+        if self.path in PAGES:
             if server.recorder.active:
-                # On a real car, other requests between two readings would leave gaps in the log
+                if self.path == "/api/live":
+                    # Share the readings of the recording: the car is asked only once
+                    return self.reply(200, server.recorder.latest)
+                # Other requests between two readings would leave gaps in the log
                 return self.reply(409, {"error": "Докато тече запис, тази страница не се чете, за да няма прекъсвания в записа."})
-            return self.reply(200, pages[self.path]())
-        if self.path == "/api/faults":
-            return self.reply(200, server.vehicle.health_check())
+            try:
+                return self.reply(200, server.read(PAGES[self.path]))
+            except NotConnected as error:
+                return self.reply(409, {"error": str(error)})
+            except AdapterLost:
+                return self.reply(409, {"error": MESSAGES["lost"]})
         if self.path == "/api/logs":
             return self.reply(200, [self.summary(log) for log in server.store.all()])
         if self.path.startswith("/api/logs/"):
@@ -111,22 +140,35 @@ class Handler(BaseHTTPRequestHandler):
                 self.close_connection = True
                 return self.reply(413, {"error": "Заявката е празна или твърде голяма"})
             data = json.loads(self.rfile.read(length))
-            recorder, demo = self.server.recorder, self.server.demo
+            server, recorder, connection = self.server, self.server.recorder, self.server.connection
+            if recorder.active and self.path in ("/api/scenario", "/api/connect", "/api/disconnect", "/api/demo"):
+                raise Busy("Спрете първо записа")
             if self.path == "/api/scenario":
-                if recorder.active:
-                    raise Busy("Спрете записа, преди да смените ситуацията")
-                demo.set_scenario(data["scenario"])
-                return self.reply(200, {"scenario": demo.scenario})
+                connection.demo.set_scenario(data["scenario"])
+                server.forget()
+                return self.reply(200, {"scenario": connection.demo.scenario})
+            if self.path == "/api/connect":
+                address = data["address"]
+                if not isinstance(address, str):
+                    raise ValueError("Изберете адаптер")
+                if not wifi_address(address) and address not in [p["address"] for p in list_ports()]:
+                    raise ValueError("Няма такъв порт. Обновете списъка или въведете WiFi адрес като 192.168.0.10:35000.")
+                connection.connect(address)
+                return self.reply(202, server.status())
+            if self.path in ("/api/disconnect", "/api/demo"):
+                connection.disconnect("demo" if self.path == "/api/demo" else "none")
+                return self.reply(200, server.status())
             if self.path == "/api/record":
                 seconds = data["seconds"]
                 if type(seconds) is not int or not 1 <= seconds <= MAX_SECONDS:
                     raise ValueError("Изберете продължителност до два часа")
-                recorder.start(seconds, "demo", demo.scenario)
-                return self.reply(201, recorder.status())
+                recorder.start(connection.vehicle, seconds, connection.mode,
+                               connection.demo.scenario if connection.mode == "demo" else None)
+                return self.reply(201, server.status())
             if self.path == "/api/stop":
                 recorder.stop()
-                return self.reply(200, recorder.status())
-        except Busy as error:
+                return self.reply(200, server.status())
+        except (Busy, NotConnected) as error:
             return self.reply(409, {"error": str(error)})
         except (ValueError, KeyError, TypeError) as error:
             return self.reply(400, {"error": str(error)})

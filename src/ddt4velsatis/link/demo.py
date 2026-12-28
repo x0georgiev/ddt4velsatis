@@ -5,6 +5,8 @@ import time
 from ddt4velsatis.link.readonly import ALLOWED_REQUESTS
 
 DEMO_VIN = "VF1DEM00000000000"
+# An EDC15C, version B200
+DEMO_IDENTITY = "61800000000000" + "18" + b"037 ".hex() + "00000000" + "00CB" + "B200" + "000000000000"
 SCENARIOS = {
     "healthy": "Изправен, загрял двигател",
     "cold": "Студен старт",
@@ -156,6 +158,8 @@ class DemoTransport:
                 # Bit 1 from the left: stored. Bit 2: present
                 reply += code.to_bytes(2, "big") + bytes([0x60 if present else 0x40])
             return reply.hex()
+        if command == "2180":
+            return DEMO_IDENTITY
         if command == "2181":
             return "6181" + DEMO_VIN.encode("ascii").hex() + "0000"
 

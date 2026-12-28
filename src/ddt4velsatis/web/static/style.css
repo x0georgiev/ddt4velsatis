@@ -19,6 +19,7 @@ nav a:hover, nav a[aria-current] { border-color: #000; }
 .strip::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; border-top: 1px solid #000; }
 .strip.red { justify-content: flex-start; }
 .strip b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--red); }
+.demo p { flex: 1 1 auto; }
 .demo::after { content: ""; position: absolute; inset: 0 24px -1px; border: 1px solid #000; border-top: 0; pointer-events: none; }
 .demo { padding-left: 38px; padding-right: 38px; }
 .demo + .strip::before, .demo + .strip[hidden] + .strip::before { display: none; }
@@ -36,6 +37,13 @@ button:hover, .primary { background-color: #000; color: #fff; }
 button:disabled, select:disabled { color: #767676; background-color: #fff; border-color: #767676; cursor: default; }
 
 #faults-status { margin: 0 0 12px; }
+#steps { margin: 20px 0; }
+#steps table { table-layout: fixed; }
+#steps th:nth-child(1) { width: 280px; }
+#steps th:nth-child(2) { width: 160px; }
+#steps td { overflow-wrap: anywhere; }
+#ports { max-width: 340px; }
+#wifi { width: 24ch; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { border: 1px solid #000; padding: 9px 14px; text-align: left; vertical-align: top; }
@@ -96,6 +104,9 @@ svg .now { fill: #000; font-weight: 600; }
   .demo { padding-left: 28px; padding-right: 28px; }
   .demo::after { inset: 0 16px -1px; }
   .strip::before { left: 16px; right: 16px; }
+  #steps th:nth-child(1) { width: 32%; }
+  #steps th:nth-child(2) { width: 118px; }
+  #ports { max-width: 100%; margin-left: 0; }
   header { padding-top: 14px; } nav { gap: 0 22px; } nav a { padding: 10px 0; }
   .cells { grid-template-columns: repeat(2, 1fr); }
   .row { grid-template-columns: 1fr; }

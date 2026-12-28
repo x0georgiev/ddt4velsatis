@@ -2,14 +2,16 @@
 import threading
 import time
 
+from ddt4velsatis.link.adapter import AdapterLost
+
 
 class Busy(Exception):
     """A recording is already running."""
 
 
 class Recorder:
-    def __init__(self, vehicle, store, interval=1.0):
-        self.vehicle, self.store, self.interval = vehicle, store, interval
+    def __init__(self, store, interval=1.0):
+        self.store, self.interval = store, interval
         self.latest = None
         self.last = None
         self._state = None
@@ -21,14 +23,14 @@ class Recorder:
     def active(self):
         return self._thread is not None and self._thread.is_alive()
 
-    def start(self, seconds, mode, scenario):
+    def start(self, vehicle, seconds, mode, scenario=None):
         with self._lock:
             if self.active:
                 raise Busy("Вече има започнат запис")
             self._stop.clear()
             self.latest = None
             self._state = {"phase": "starting", "elapsed": 0, "planned": seconds}
-            self._thread = threading.Thread(target=self._run, args=(seconds, mode, scenario), daemon=True)
+            self._thread = threading.Thread(target=self._run, args=(vehicle, seconds, mode, scenario), daemon=True)
             self._thread.start()
 
     def stop(self, wait=False):
@@ -39,11 +41,11 @@ class Recorder:
     def status(self):
         return {"recording": dict(self._state) if self.active else None, "last": self.last}
 
-    def _run(self, seconds, mode, scenario):
+    def _run(self, vehicle, seconds, mode, scenario):
         log_id = None
         try:
             log_id = self.store.create(mode=mode, scenario=scenario, planned=seconds,
-                                       health=self.vehicle.health_check())
+                                       health=vehicle.health_check())
             began = time.monotonic()
             due, reason = began, "finished"
             self._state["phase"] = "recording"
@@ -51,7 +53,7 @@ class Recorder:
                 elapsed = time.monotonic() - began
                 if elapsed >= seconds:
                     break
-                live = self.vehicle.read_live()
+                live = vehicle.read_live()
                 self.latest = live
                 self._state["elapsed"] = elapsed
                 self.store.append(log_id, {"type": "sample", "t": round(elapsed, 2), "values": live["values"]})
@@ -61,8 +63,12 @@ class Recorder:
                     reason = "stopped"
                     break
             self._state["phase"] = "finishing"
-            self.store.append(log_id, {"type": "end", "reason": reason, "health": self.vehicle.health_check()})
+            self.store.append(log_id, {"type": "end", "reason": reason, "health": vehicle.health_check()})
             self.last = {"id": log_id, "error": None}
+        except AdapterLost as error:
+            if log_id is not None:
+                self.store.append(log_id, {"type": "end", "reason": "lost", "health": None})
+            self.last = {"id": log_id, "error": f"{error}. Записаното дотук е запазено." if log_id else str(error)}
         except Exception as error:  # the page must learn about any failure, whatever it is
             print("Грешка при записа:", repr(error))
             self.last = {"id": log_id, "error": f"Записът прекъсна преждевременно: {error}"}

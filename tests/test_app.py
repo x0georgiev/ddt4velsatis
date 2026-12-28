@@ -9,11 +9,13 @@ import pytest
 
 from ddt4velsatis.car.definitions import load_definitions
 from ddt4velsatis.recording.analysis import analyse, stretches
+from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DEMO_VIN, SCENARIOS, DemoTransport
 from ddt4velsatis.car.labels import fault_name
 from ddt4velsatis.recording.logs import LogStore
 from ddt4velsatis.link.readonly import ALLOWED_REQUESTS, EcuError, ReadOnlyLink, RequestBlocked
 from ddt4velsatis.recording.recorder import Busy, Recorder
+from ddt4velsatis.settings import Settings
 from ddt4velsatis.web.server import WebServer
 from ddt4velsatis.car.vehicle import (
     DEFINITION_FILES, EGR_SIGNALS, SIGNALS, SYSTEMS, WHEEL_SIGNALS, Vehicle, injector_code, relabel,
@@ -346,15 +348,15 @@ def finish(recorder):
 
 def test_recording(tmp_path):
     store = LogStore(tmp_path)
-    recorder = Recorder(FakeVehicle(), store, interval=0.02)
-    recorder.start(0.2, "demo", "healthy")
+    recorder = Recorder(store, interval=0.02)
+    recorder.start(FakeVehicle(), 0.2, "demo", "healthy")
     with pytest.raises(Busy):
-        recorder.start(1, "demo", "healthy")
+        recorder.start(FakeVehicle(), 1, "demo", "healthy")
     finish(recorder)
     log = store.load(recorder.last["id"])
     assert log["reason"] == "finished" and 5 <= len(log["samples"]) <= 11 and log["health_end"] is not None
 
-    recorder.start(60, "demo", "healthy")
+    recorder.start(FakeVehicle(), 60, "demo", "healthy")
     recorder.stop(wait=True)
     assert store.load(recorder.last["id"])["reason"] == "stopped"
 
@@ -362,8 +364,8 @@ def test_recording(tmp_path):
 def test_a_failed_recording_is_reported_and_kept(tmp_path):
     vehicle = FakeVehicle()
     vehicle.fail_after = 3
-    recorder = Recorder(vehicle, LogStore(tmp_path), interval=0.01)
-    recorder.start(5, "demo", "healthy")
+    recorder = Recorder(LogStore(tmp_path), interval=0.01)
+    recorder.start(vehicle, 5, "demo", "healthy")
     finish(recorder)
     assert "adapter unplugged" in recorder.last["error"]
     assert len(LogStore(tmp_path).load(recorder.last["id"])["samples"]) == 3
@@ -371,8 +373,9 @@ def test_a_failed_recording_is_reported_and_kept(tmp_path):
 
 @pytest.fixture
 def server(tmp_path):
-    demo = DemoTransport({})
-    running = WebServer(0, FakeVehicle(), demo, LogStore(tmp_path))
+    connection = Connection({}, {}, DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
+    connection._vehicle = FakeVehicle()
+    running = WebServer(0, connection, LogStore(tmp_path))
     threading.Thread(target=running.serve_forever, daemon=True).start()
     yield running
     running.shutdown()
@@ -397,7 +400,7 @@ def test_server(server):
         assert call(server, "GET", path)[0] == 404
     json_type = {"Content-Type": "application/json"}
     assert call(server, "POST", "/api/scenario", json.dumps({"scenario": "cold"}), **json_type)[0] == 200
-    assert server.demo.scenario == "cold"
+    assert server.connection.demo.scenario == "cold"
     for body in ("{", "[]", "{}", '{"scenario": "nope"}'):
         assert call(server, "POST", "/api/scenario", body, **json_type)[0] == 400
 
@@ -409,8 +412,10 @@ def test_recording_through_the_server(server):
     assert call(server, "POST", "/api/record", '{"seconds": 60}', **json_type)[0] == 201
     assert call(server, "POST", "/api/record", '{"seconds": 60}', **json_type)[0] == 409
     assert call(server, "POST", "/api/scenario", '{"scenario": "cold"}', **json_type)[0] == 409
-    for path in ("/api/egr", "/api/wheels", "/api/history"):
+    for path in ("/api/egr", "/api/wheels", "/api/history", "/api/faults"):
         assert call(server, "GET", path)[0] == 409
+    for path in ("/api/connect", "/api/disconnect", "/api/demo"):
+        assert call(server, "POST", path, '{"address": "COM1"}', **json_type)[0] == 409
     assert call(server, "POST", "/api/stop", "{}", **json_type)[0] == 200
     finish(server.recorder)
     logs = json.loads(call(server, "GET", "/api/logs")[1])
@@ -422,4 +427,4 @@ def test_other_websites_are_refused(server):
     assert call(server, "GET", "/api/info", Host="evil.example")[0] == 403
     assert call(server, "GET", "/api/info", Origin="http://evil.example")[0] == 403
     assert call(server, "POST", "/api/scenario", '{"scenario": "cold"}', **{"Content-Type": "text/plain"})[0] == 403
-    assert server.demo.scenario == "healthy"
+    assert server.connection.demo.scenario == "healthy"

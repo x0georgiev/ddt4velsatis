@@ -6,7 +6,7 @@ Here every request must match an (ECU address, bytes) pair listed below.
 import threading
 
 ALLOWED_REQUESTS = {
-    "7A": frozenset({"2181", "17FF00", "21A9", "21AA", "21AB", "21B0", "21B2", "21B4",
+    "7A": frozenset({"2180", "2181", "17FF00", "21A9", "21AA", "21AB", "21B0", "21B2", "21B4",
                      "21A0", "21AC", "21B3", "21DA00", "21DAFF"}),
     "01": frozenset({"17FF00", "21C0"}),
     "2C": frozenset({"17FF00"}),

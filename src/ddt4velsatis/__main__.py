@@ -4,12 +4,12 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from ddt4velsatis.car.definitions import load_definitions
-from ddt4velsatis.car.vehicle import DEFINITION_FILES, Vehicle
+from ddt4velsatis.car.definitions import load_definitions, load_index
+from ddt4velsatis.car.vehicle import DEFINITION_FILES
+from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DemoTransport
-from ddt4velsatis.link.readonly import ReadOnlyLink
 from ddt4velsatis.recording.logs import LogStore
-from ddt4velsatis.settings import database_places, recordings_folder
+from ddt4velsatis.settings import Settings, data_folder, database_places, log_folder, recordings_folder
 from ddt4velsatis.web.server import WebServer
 
 
@@ -18,7 +18,7 @@ def main(argv=None):
         if stream is not None:  # some Windows consoles have no Cyrillic: show "?" instead of failing
             stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="ddt4velsatis",
-                                     description="Диагностика за Vel Satis. Само демо режим: не се свързва с автомобил.")
+                                     description="Диагностика за Vel Satis. Започва с демо данни.")
     parser.add_argument("--database", type=Path, help="път до velsatis.zip")
     parser.add_argument("--logs", type=Path, help="папка за записите")
     parser.add_argument("--port", type=int, default=8765)
@@ -32,14 +32,15 @@ def main(argv=None):
                  + ", ".join(dict.fromkeys(str(p.resolve()) for p in places)))
 
     ecus = load_definitions(database, DEFINITION_FILES)
-    demo = DemoTransport(ecus)
+    connection = Connection(ecus, load_index(database), DemoTransport(ecus),
+                            Settings(data_folder() / "settings.json"), log_folder())
     store = LogStore(args.logs or recordings_folder())
     try:
-        server = WebServer(args.port, Vehicle(ReadOnlyLink(demo), ecus), demo, store)
+        server = WebServer(args.port, connection, store)
     except OSError as error:
         sys.exit(f"Порт {args.port} не може да се използва ({error}). Опитайте с --port 8766")
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"Диагностика за Vel Satis (демо): {url}\nНатиснете Ctrl+C за спиране.", flush=True)
+    print(f"Диагностика за Vel Satis: {url}\nНатиснете Ctrl+C за спиране.", flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:
@@ -48,6 +49,7 @@ def main(argv=None):
         pass
     finally:
         server.recorder.stop(wait=True)
+        connection.close()
         server.server_close()
 
 

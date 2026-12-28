@@ -9,8 +9,8 @@ and opens in the browser.
 It shows live data, EGR and pedal values, wheel speeds, fault codes, mileage with faults and injector codes,
 and makes timed recordings with an automatic analysis.
 
-> **Demo only for now.** The app runs on a simulated car. The connection to the real one is the next step:
-> see [docs/SPEC.md](docs/SPEC.md).
+> **Not yet tried on a real car.** The connection has been tested only with a simulated adapter. The app starts
+> with demo data. The plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Start
 
@@ -24,6 +24,15 @@ ddt4velsatis
 ```
 
 It opens `http://127.0.0.1:8765/`, which only your own computer can reach. Recordings are kept in `recordings/`.
+
+### Connect to the car
+
+You need an ELM327-type adapter that supports the K-line (KWP2000): USB, classic Bluetooth paired in the system
+settings, or WiFi. Plug it in, switch the ignition on, open the page **Връзка**, choose the port and press **Свържи**.
+Each step is shown, and when one fails, the page says what to check.
+
+Everything exchanged with the adapter is written to `logs/`. Those files contain the VIN of the car: look through them
+before sharing.
 
 ### The database
 

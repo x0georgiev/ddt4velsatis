@@ -12,6 +12,7 @@
 <header>
   <strong>ddt4velsatis</strong>
   <nav aria-label="Страници">
+    <a href="#connection">Връзка</a>
     <a href="#monitor">Живи данни</a>
     <a href="#egr">EGR и педал</a>
     <a href="#wheels">Колела</a>
@@ -21,14 +22,33 @@
   </nav>
 </header>
 <div class="strip demo">
-  <p>Демо данни, няма свързан автомобил</p>
-  <label>Ситуация <select id="scenario"></select></label>
+  <p id="source" role="status">Демо данни, няма свързан автомобил</p>
+  <label id="situation">Ситуация <select id="scenario"></select></label>
+  <button id="use-demo" hidden>Демо режим</button>
+  <button id="disconnect" hidden>Прекъсни връзката</button>
 </div>
 <div id="recording" class="strip" role="status" hidden></div>
 <p id="problem" class="strip red" role="alert" hidden></p>
 
 <main>
   <p id="warnings" class="spoken" aria-live="polite"></p>
+  <section id="connection" hidden>
+    <div class="title">
+      <h1>Връзка с автомобила</h1>
+      <form id="connect">
+        <label>Адаптер <select id="ports"></select></label>
+        <input id="wifi" aria-label="WiFi адрес" placeholder="192.168.0.10:35000" autocomplete="off" hidden>
+        <button type="button" id="refresh">Обнови</button>
+        <button id="connect-now" class="primary">Свържи</button>
+      </form>
+    </div>
+    <p class="note">Включете адаптера в диагностичния куплунг и дайте контакт. Първия път се свържете на паркиран автомобил с изгасен двигател. При пробно каране лаптопът е за пътника.</p>
+    <p id="no-ports" class="note" hidden>Няма намерени портове. Включете USB адаптера или сдвоете Bluetooth адаптера в настройките на Windows и натиснете „Обнови“.</p>
+    <div id="steps"></div>
+    <p id="connection-error" class="red" role="alert" hidden></p>
+    <p class="note">Програмата само чете. Нищо в автомобила не се променя и не се изтрива.</p>
+  </section>
+
   <section id="monitor" hidden>
     <div class="title">
       <h1>Живи данни</h1>
