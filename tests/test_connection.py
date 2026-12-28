@@ -9,11 +9,18 @@ import time
 from pathlib import Path
 
 import pytest
+from fake_adapter import FakeAdapter
+from test_app import call, finish
 
 import ddt4velsatis.web.server as web
 from ddt4velsatis.car.definitions import Definition, Library, load_definitions
 from ddt4velsatis.car.identify import Identity, match, read_identity
-from ddt4velsatis.car.vehicle import DEFINITION_FILES, EGR_SIGNALS, ENGINE_FILES, SIGNALS
+from ddt4velsatis.car.vehicle import (
+    DEFINITION_FILES,
+    EGR_SIGNALS,
+    ENGINE_FILES,
+    SIGNALS,
+)
 from ddt4velsatis.link.adapter import Adapter, AdapterLost, SocketPort, wifi_address
 from ddt4velsatis.link.connection import Connection, NotConnected
 from ddt4velsatis.link.demo import DEMO_IDENTITY, DEMO_VIN, DemoTransport
@@ -21,8 +28,6 @@ from ddt4velsatis.link.kline import KLine
 from ddt4velsatis.link.readonly import EcuError, RequestBlocked
 from ddt4velsatis.recording.logs import LogStore
 from ddt4velsatis.settings import Settings
-from fake_adapter import FakeAdapter
-from test_app import call, finish
 
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "velsatis.zip"
@@ -237,7 +242,7 @@ def test_connecting(link, tmp_path):
     port = link.port
     link.disconnect()
     with pytest.raises(NotConnected):
-        link.vehicle
+        link.vehicle  # noqa: B018 - reading it raises
     link.close()
     assert port.closed and port.sent[-1] == "ATPC"
     link.disconnect("demo")
@@ -246,7 +251,7 @@ def test_connecting(link, tmp_path):
 
 class OtherEngine:
     def request(self, address, command):
-        return DEMO_IDENTITY.replace("037 ".encode().hex(), b"DH5 ".hex())
+        return DEMO_IDENTITY.replace(b"037 ".hex(), b"DH5 ".hex())
 
 
 @pytest.mark.parametrize("options, failed, text", [
@@ -264,7 +269,7 @@ def test_each_failure_says_which_step_and_what_to_check(link, options, failed, t
     assert [step["state"] for step in status["steps"]] == ["ok"] * failed + ["failed"] + ["waiting"] * (5 - failed)
     assert text in status["error"]
     with pytest.raises(NotConnected):
-        link.vehicle
+        link.vehicle  # noqa: B018 - reading it raises
 
 
 def test_an_unplugged_adapter_is_noticed_and_reconnected(link):
@@ -275,7 +280,7 @@ def test_an_unplugged_adapter_is_noticed_and_reconnected(link):
     first.unplugged = True  # nobody is reading: the idle check must notice
     wait_for(link, "lost")
     with pytest.raises(NotConnected):
-        link.vehicle
+        link.vehicle  # noqa: B018 - reading it raises
     link.options["missing"] = False
     wait_for(link, "connected")
     assert link.port is not first and link.vehicle.read_live()["errors"] == []

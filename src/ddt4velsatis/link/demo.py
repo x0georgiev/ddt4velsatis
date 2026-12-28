@@ -85,7 +85,7 @@ def driving_at(t):
 
 
 def boost_target_at(t):
-    speed, rpm, load = driving_at(t)
+    _, rpm, load = driving_at(t)
     return 1010 + 1250 * load * min(1, max(0, (rpm - 1000) / 900))
 
 

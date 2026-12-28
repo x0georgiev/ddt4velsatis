@@ -11,18 +11,30 @@ from pathlib import Path
 import pytest
 
 from ddt4velsatis.car.definitions import Library, load_definitions
-from ddt4velsatis.recording.analysis import analyse, stretches
+from ddt4velsatis.car.labels import fault_name
+from ddt4velsatis.car.vehicle import (
+    DEFINITION_FILES,
+    EGR_SIGNALS,
+    SIGNALS,
+    SYSTEMS,
+    WHEEL_SIGNALS,
+    Vehicle,
+    injector_code,
+    relabel,
+)
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DEMO_VIN, SCENARIOS, DemoTransport
-from ddt4velsatis.car.labels import fault_name
+from ddt4velsatis.link.readonly import (
+    ALLOWED_REQUESTS,
+    EcuError,
+    ReadOnlyLink,
+    RequestBlocked,
+)
+from ddt4velsatis.recording.analysis import analyse, stretches
 from ddt4velsatis.recording.logs import LogStore
-from ddt4velsatis.link.readonly import ALLOWED_REQUESTS, EcuError, ReadOnlyLink, RequestBlocked
 from ddt4velsatis.recording.recorder import Busy, Recorder
 from ddt4velsatis.settings import Settings
 from ddt4velsatis.web.server import WebServer
-from ddt4velsatis.car.vehicle import (
-    DEFINITION_FILES, EGR_SIGNALS, SIGNALS, SYSTEMS, WHEEL_SIGNALS, Vehicle, injector_code, relabel,
-)
 
 DATABASE = Path(__file__).resolve().parents[1] / "velsatis.zip"
 
@@ -91,7 +103,7 @@ def test_simulated_values_survive_the_real_decoder(car):
     vehicle, demo, clock = car
     for name in SCENARIOS:
         demo.set_scenario(name)
-        for step in range(0, 130):
+        for step in range(130):
             clock.now += 1
             truth = demo.signals(clock.now - demo.started)
             for read, signals in ((vehicle.read_live, SIGNALS), (vehicle.read_egr, EGR_SIGNALS),

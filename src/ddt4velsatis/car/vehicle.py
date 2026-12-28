@@ -1,6 +1,8 @@
 """What the app reads from a Vel Satis."""
+from __future__ import annotations
+
 import re
-from typing import Any, Dict, Tuple
+from typing import Any
 
 from ddt4velsatis.car.identify import match, read_identity
 from ddt4velsatis.car.labels import FLAG_FAULTS, fault_name, is_stored
@@ -61,7 +63,7 @@ _SIGNALS = (
 )
 
 
-def _table(rows) -> Tuple[Dict[str, Any], ...]:
+def _table(rows) -> tuple[dict[str, Any], ...]:
     return tuple(dict(zip(("key", "label", "unit", "digits", "request", "source", "factor"), row)) for row in rows)
 
 

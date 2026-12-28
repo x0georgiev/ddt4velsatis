@@ -106,7 +106,7 @@ class Connection:
                 self._watch(adapter, stop, lost)
             except (Failed, AdapterLost, EcuError) as error:
                 self._update(stop, error=str(error))
-            except Exception as error:  # the page must learn about any failure, whatever it is
+            except Exception as error:  # noqa: BLE001 - the page must learn about any failure, whatever it is
                 print("Грешка при свързване:", repr(error))
                 self._update(stop, error=f"Неочаквана грешка: {error}")
             finally:

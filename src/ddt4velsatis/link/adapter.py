@@ -68,7 +68,9 @@ def wifi_address(text):
 
 
 def list_ports():
-    from serial.tools import list_ports as serial_ports  # only a real connection needs pyserial
+    # Only a real connection needs pyserial
+    from serial.tools import list_ports as serial_ports
+
     found = []
     for port in sorted(serial_ports.comports()):
         text = (port.description or "").replace(f"({port.device})", "").strip()

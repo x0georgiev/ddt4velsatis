@@ -7,19 +7,30 @@ import re
 import threading
 
 import pytest
+from test_app import call
+from test_connection import DATABASE
 
 from ddt4velsatis.car.definitions import Library, load_definitions
 from ddt4velsatis.car.labels import BULGARIAN, FLAG_FAULTS
 from ddt4velsatis.car.value_labels import FRAMES, VALUES
-from ddt4velsatis.car.vehicle import BY_ADDRESS, DEFINITION_FILES, OTHER_FILES, SYSTEMS, Vehicle
+from ddt4velsatis.car.vehicle import (
+    BY_ADDRESS,
+    DEFINITION_FILES,
+    OTHER_FILES,
+    SYSTEMS,
+    Vehicle,
+)
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import FLAGS, IDENTITIES, SCENARIOS, DemoTransport
-from ddt4velsatis.link.readonly import ALLOWED_REQUESTS, EcuError, NoAnswer, ReadOnlyLink
+from ddt4velsatis.link.readonly import (
+    ALLOWED_REQUESTS,
+    EcuError,
+    NoAnswer,
+    ReadOnlyLink,
+)
 from ddt4velsatis.recording.logs import LogStore
 from ddt4velsatis.settings import Settings
 from ddt4velsatis.web.server import WebServer
-from test_app import call
-from test_connection import DATABASE
 
 pytestmark = pytest.mark.skipif(not DATABASE.exists(), reason="velsatis.zip is not installed")
 CYRILLIC = re.compile("[а-яА-Я]")
@@ -105,7 +116,7 @@ def test_every_fault_bit_is_found_and_has_the_right_state(ecus):
         for name in names:
             class OneBit(DemoTransport):
                 def request(self, unit, wanted):
-                    FLAGS["test", address, command] = (name,)
+                    FLAGS["test", address, command] = (name,)  # noqa: B023 - used within this round
                     self.scenario = "test"
                     return super().request(unit, wanted)
             try:
@@ -145,7 +156,7 @@ def test_faults_and_values_have_bulgarian_names(ecus, library):
 
 @pytest.mark.parametrize("address", IDENTITIES)
 def test_all_values(car, address):
-    demo, vehicle = car
+    _, vehicle = car
     unit = vehicle.read_values(address)
     assert unit["known"] and [g for g in unit["groups"] if g["error"]] == []
     assert {g["command"] for g in unit["groups"]} <= ALLOWED_REQUESTS[address]

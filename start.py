@@ -21,7 +21,7 @@ def environment_python():
 def is_ready():
     try:
         return subprocess.run([str(environment_python()), "-c", "import serial"],
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+                              check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     except OSError:  # missing, or copied from another computer
         return False
 
@@ -40,7 +40,7 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         if isinstance(stream, io.TextIOWrapper):
             stream.reconfigure(errors="replace")
-    if sys.version_info < (3, 8):
+    if sys.version_info < (3, 8):  # noqa: UP036 - whoever starts this may have an older Python
         sys.exit("Нужен е Python 3.8 или по-нов: https://www.python.org/downloads/")
     if not is_ready():
         prepare()

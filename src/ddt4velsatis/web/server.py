@@ -6,7 +6,14 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ddt4velsatis.car.vehicle import BY_ADDRESS, EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
+from ddt4velsatis.car.vehicle import (
+    BY_ADDRESS,
+    EGR_SIGNALS,
+    EXTRA,
+    SIGNALS,
+    WHEEL_SIGNALS,
+    relabel,
+)
 from ddt4velsatis.link.adapter import AdapterLost, list_ports, wifi_address
 from ddt4velsatis.link.connection import MESSAGES, NotConnected
 from ddt4velsatis.link.demo import SCENARIOS

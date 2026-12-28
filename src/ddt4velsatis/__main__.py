@@ -12,7 +12,13 @@ from ddt4velsatis.car.vehicle import DEFINITION_FILES
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DemoTransport
 from ddt4velsatis.recording.logs import LogStore
-from ddt4velsatis.settings import Settings, data_folder, database_places, log_folder, recordings_folder
+from ddt4velsatis.settings import (
+    Settings,
+    data_folder,
+    database_places,
+    log_folder,
+    recordings_folder,
+)
 from ddt4velsatis.web.server import WebServer
 
 
