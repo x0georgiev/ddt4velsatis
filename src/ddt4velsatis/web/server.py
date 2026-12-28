@@ -1,5 +1,6 @@
 """A small web server for the app, reachable from this computer only."""
 import json
+import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -31,6 +32,8 @@ def public(signal):
 
 class WebServer(ThreadingHTTPServer):
     daemon_threads = True
+    # On Windows this option would let a second copy share the port with the first
+    allow_reuse_address = os.name != "nt"
 
     def __init__(self, port, connection, store):
         self.connection, self.store = connection, store
@@ -38,7 +41,6 @@ class WebServer(ThreadingHTTPServer):
         self._reading = threading.Lock()
         self._latest = {}
         super().__init__(("127.0.0.1", port), Handler)
-
 
     def read(self, name):
         """Read one page's data. The car answers one question at a time, so open tabs share the readings."""

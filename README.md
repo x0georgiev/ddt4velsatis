@@ -16,9 +16,16 @@ and makes timed recordings with an automatic analysis.
 
 You need Python 3.8 or later and the database file `velsatis.zip` in this folder.
 
+**Windows:** install [Python](https://www.python.org/downloads/) with "Add python.exe to PATH" ticked, then
+double-click `start.bat`. The first start needs the internet for about a minute, later ones do not. Keep the black
+window open while you use the app. To move the app to another computer, copy this folder without `ecu.zip`, `ecus/`
+and `environment/`.
+
+**Mac or Linux:** `python3 start.py` does the same. Or install it yourself:
+
 ```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+python3 -m venv venv
+source venv/bin/activate
 pip install -e .
 ddt4velsatis
 ```

@@ -1,5 +1,7 @@
 """Start the app: python -m ddt4velsatis"""
 import argparse
+import http.client
+import json
 import sys
 import webbrowser
 from pathlib import Path
@@ -13,6 +15,16 @@ from ddt4velsatis.settings import Settings, data_folder, database_places, log_fo
 from ddt4velsatis.web.server import WebServer
 
 
+def is_running(port):
+    """Is the app already open on this port? Then a second start only needs to show it."""
+    try:
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        connection.request("GET", "/api/status")
+        return "connection" in json.loads(connection.getresponse().read())
+    except (OSError, http.client.HTTPException, ValueError, TypeError):
+        return False
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if stream is not None:  # some Windows consoles have no Cyrillic: show "?" instead of failing
@@ -24,6 +36,13 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="без отваряне на браузъра")
     args = parser.parse_args(argv)
+
+    if args.port and is_running(args.port):
+        url = f"http://127.0.0.1:{args.port}/"
+        print(f"Програмата вече работи: {url}")
+        if not args.no_browser:
+            webbrowser.open(url)
+        return
 
     places = [args.database] if args.database else database_places()
     database = next((p for p in places if p.is_file()), None)

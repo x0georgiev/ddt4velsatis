@@ -141,6 +141,7 @@ tools/
   extract_database.py makes velsatis.zip from ecu.zip
 tests/
 docs/SPEC.md
+start.bat  start.py  the double-click start
 README.md  license.txt  pyproject.toml
 ```
 

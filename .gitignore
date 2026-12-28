@@ -16,6 +16,7 @@ __pycache__/
 /build/
 /dist/
 /venv/
+/environment/
 /.venv/
 /.pytest_cache/
 /.vscode/
