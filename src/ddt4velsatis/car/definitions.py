@@ -109,6 +109,20 @@ class Definition:
         return str(int(result)) if int(result) == result else str(result)
 
 
+class Library:
+    """Every definition in the database, loaded when first needed."""
+
+    def __init__(self, database=None):
+        self._database = database
+        self.index = load_index(database) if database else {}
+        self._loaded = {}
+
+    def get(self, name):
+        if name not in self._loaded:
+            self._loaded[name] = load_definitions(self._database, {name: name})[name]
+        return self._loaded[name]
+
+
 def load_index(database):
     """The list of control units in the database, with the versions each file is for."""
     with zipfile.ZipFile(database) as archive:

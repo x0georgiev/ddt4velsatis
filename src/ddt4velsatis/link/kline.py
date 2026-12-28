@@ -6,7 +6,7 @@ contributors (GPL-3.0-or-later). Rewritten in 2026 for this one protocol.
 import re
 import time
 
-from ddt4velsatis.link.readonly import EcuError
+from ddt4velsatis.link.readonly import NoAnswer
 
 HEX = re.compile(r"(?:[0-9A-F]{2})+")
 SILENT_UNIT, SILENT_REQUEST = 5, 30  # seconds before trying again
@@ -23,7 +23,7 @@ class KLine:
     def request(self, address, command):
         for silent in (address, (address, command)):
             if time.monotonic() < self._skip.get(silent, 0):
-                raise EcuError("Няма отговор")
+                raise NoAnswer("Няма отговор")
         fresh = self.address != address
         if fresh:
             self.select(address)
@@ -34,7 +34,7 @@ class KLine:
             reply = self._ask(command)
         if reply is None:
             self._skip[address, command] = time.monotonic() + SILENT_REQUEST
-            raise EcuError("Няма отговор")
+            raise NoAnswer("Няма отговор")
         return reply
 
     def select(self, address):
@@ -60,7 +60,7 @@ class KLine:
         send("ATAT1")
         if not answered:
             self._skip[address] = time.monotonic() + SILENT_UNIT
-            raise EcuError("Управляващият блок не отговаря")
+            raise NoAnswer("Управляващият блок не отговаря")
         send("81")
         send("10C0")                            # diagnostic session; a refusal does not prevent reading
         self.address = address

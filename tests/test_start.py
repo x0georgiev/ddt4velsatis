@@ -5,6 +5,7 @@ from pathlib import Path
 
 import start
 from ddt4velsatis import __main__ as app
+from ddt4velsatis.car.definitions import Library
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DemoTransport
 from ddt4velsatis.recording.logs import LogStore
@@ -28,7 +29,7 @@ def test_the_windows_file_is_readable_by_windows():
 
 
 def test_a_second_start_only_opens_the_page(tmp_path, monkeypatch, capsys):
-    connection = Connection({}, {}, DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
+    connection = Connection({}, Library(), DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
     server = WebServer(0, connection, LogStore(tmp_path))
     port, opened = server.server_address[1], []
     monkeypatch.setattr(app.webbrowser, "open", opened.append)

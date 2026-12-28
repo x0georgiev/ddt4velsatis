@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import ddt4velsatis.web.server as web
-from ddt4velsatis.car.definitions import Definition, load_definitions, load_index
+from ddt4velsatis.car.definitions import Definition, Library, load_definitions
 from ddt4velsatis.car.identify import Identity, match, read_identity
 from ddt4velsatis.car.vehicle import DEFINITION_FILES, EGR_SIGNALS, ENGINE_FILES, SIGNALS
 from ddt4velsatis.link.adapter import Adapter, AdapterLost, SocketPort, wifi_address
@@ -167,7 +167,7 @@ def test_identity_is_read_from_the_right_bytes():
 def database():
     if not DATABASE.exists():
         pytest.skip("velsatis.zip is not installed")
-    return load_definitions(DATABASE, DEFINITION_FILES), load_index(DATABASE)
+    return load_definitions(DATABASE, DEFINITION_FILES), Library(DATABASE)
 
 
 def test_one_definition_serves_every_engine_variant(database):
@@ -199,7 +199,7 @@ def wait_for(connection, *states):
 @pytest.fixture
 def link(database, tmp_path):
     """A connection whose adapter leads to the simulated car. link.port is the adapter in use."""
-    ecus, index = database
+    ecus, library = database
     car = DemoTransport(ecus)
     options = {}
 
@@ -210,7 +210,7 @@ def link(database, tmp_path):
         connection.port.ignition_off = options.get("ignition_off", False)
         return connection.port
 
-    connection = Connection(ecus, index, DemoTransport(ecus), Settings(tmp_path / "settings.json"), tmp_path / "log", opener)
+    connection = Connection(ecus, library, DemoTransport(ecus), Settings(tmp_path / "settings.json"), tmp_path / "log", opener)
     connection.idle, connection.retry, connection.probe, connection.options = 0.2, 0.1, 0.1, options
     yield connection
     connection.close()

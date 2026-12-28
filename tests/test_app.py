@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ddt4velsatis.car.definitions import load_definitions
+from ddt4velsatis.car.definitions import Library, load_definitions
 from ddt4velsatis.recording.analysis import analyse, stretches
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DEMO_VIN, SCENARIOS, DemoTransport
@@ -175,7 +175,7 @@ def test_warnings(car):
         for _ in range(120):
             clock.now += 1
             seen[name] |= {w["signal"] for w in vehicle.read_live()["warnings"]}
-    assert seen == {"healthy": set(), "cold": set(), "injector": set(), "egr": set(), "wheel": set(),
+    assert seen == {"healthy": set(), "cold": set(), "injector": set(), "egr": set(), "wheel": set(), "comfort": set(),
                     "boost": {"boost"}, "charging": {"battery"}}
 
 
@@ -330,7 +330,7 @@ class FakeVehicle:
     def health_check(self):
         return {"systems": []}
 
-    read_egr = read_wheels = read_history = health_check
+    read_egr = read_wheels = read_history = read_faults = health_check
 
     def read_live(self):
         self.reads += 1
@@ -373,7 +373,7 @@ def test_a_failed_recording_is_reported_and_kept(tmp_path):
 
 @pytest.fixture
 def server(tmp_path):
-    connection = Connection({}, {}, DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
+    connection = Connection({}, Library(), DemoTransport({}), Settings(tmp_path / "settings.json"), tmp_path / "log")
     connection._vehicle = FakeVehicle()
     running = WebServer(0, connection, LogStore(tmp_path))
     threading.Thread(target=running.serve_forever, daemon=True).start()

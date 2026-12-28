@@ -1,8 +1,10 @@
 """What the app reads from a Vel Satis."""
 import re
 
-from ddt4velsatis.car.labels import fault_name
-from ddt4velsatis.link.readonly import EcuError
+from ddt4velsatis.car.identify import match, read_identity
+from ddt4velsatis.car.labels import FLAG_FAULTS, fault_name, is_stored
+from ddt4velsatis.car.value_labels import FRAMES, UNITS, VALUES, text_name
+from ddt4velsatis.link.readonly import ALLOWED_REQUESTS, EcuError, NoAnswer
 
 ENGINE = "7A"
 ABS = "01"
@@ -18,9 +20,24 @@ SYSTEMS = (
     {"address": "01", "name": "ABS / ESP", "file": "ABS_ESP_MK60_v18.json", "faults": "17FF00"},
     {"address": "2C", "name": "Еърбег", "file": "ACU3_MK2_X74___X73.json", "faults": "17FF00"},
     {"address": "26", "name": "Бордови компютър (UCH)", "file": "UCH___M2S_X74_et_X73.json", "faults": "2194"},
+    {"address": "29", "name": "Климатик", "file": "Clim_X74_X73_Version_K.json", "faults": "21C0"},
+    {"address": "51", "name": "Арматурно табло", "file": "tdbX73.json", "faults": "21C0"},
+    {"address": "08", "name": "Налягане в гумите", "file": "UCE_SSPP.json", "faults": "2196"},
+    {"address": "0D", "name": "Електрическа ръчна спирачка", "file": "FPA_J84_B73_J81_V1.06.json", "faults": "17FF00"},
+    # Depend on the equipment of the car: read only from the page with the control units
+    {"address": "6E", "name": "Автоматична скоростна кутия", "file": "SU2001__V1.json", "faults": "17FF00"},
+    {"address": "07", "name": "Ксенонови фарове", "file": "Coslad_M2S.json", "faults": "17FF00"},
+    {"address": "0E", "name": "Парктроник", "file": "AAPSoftV5.2_JR77ph2.json", "faults": "17FF00"},
+    {"address": "0B", "name": "Адаптивен темпомат", "file": "ACC_X73v2.json", "faults": "17FF00"},
+    {"address": "1A", "name": "Допълнително отопление", "file": "Add_Heater_V01.json", "faults": "17FF00"},
 )
+BY_ADDRESS = {s["address"]: s for s in SYSTEMS}
 DEFINITION_FILES = {s["address"]: s["file"] for s in SYSTEMS}
-NOT_COVERED = ("Климатик", "Арматурно табло", "Автоматична скоростна кутия", "Налягане в гумите", "Ръчна спирачка")
+# Other versions of the same control units. Any other file for the address is for another car or engine
+OTHER_FILES = {"7A": ENGINE_FILES, "51": {"tdbX74_X73.json"}, "6E": {"su2001_B73-J81phII_V3.json"},
+               "07": {"Coslad_J84ph2_APVU_0101.json"}}
+MAIN, USUAL = SYSTEMS[:4], SYSTEMS[:8]  # read with every recording; read on the page with the faults
+PRESENT = ("Current Failure", "Present Failure", "Panne_presente")
 
 # key, label, unit, decimals, request, name in the database, factor to the displayed unit
 _SIGNALS = (
@@ -74,13 +91,16 @@ EXTRA = (
     {"key": "wheel_spread", "label": "Най-голяма разлика", "unit": "km/h", "digits": 1},
 )
 CIRCUIT = {0: "Късо към маса", 1: "Късо към +12 V", 2: "Прекъсната", 3: "Изправна"}
+for _address, _signals in ((ENGINE, EGR_SIGNALS + SIGNALS), (ABS, WHEEL_SIGNALS)):
+    VALUES.setdefault(_address, {}).update({s["source"]: s["label"] for s in _signals})
 IMA_STATUS = {0: "Не се използват", 2: "Въведени", 4: "Не са въведени"}
 
 
 class Vehicle:
-    def __init__(self, link, ecus):
+    def __init__(self, link, ecus, library=None):
         self.link = link
         self.ecus = ecus
+        self.library = library
         self._streaks = {}
 
     def _raw(self, address, command, name, reply):
@@ -194,54 +214,106 @@ class Vehicle:
             raise EcuError("В управляващия блок няма четим VIN")
         return vin
 
-    def health_check(self):
-        systems = []
-        for system in SYSTEMS:
-            result = {"name": system["name"], "address": system["address"], "faults": [], "error": None}
+    def _read_faults(self, system, ecu):
+        result = {"name": system["name"], "address": system["address"], "faults": [], "error": None}
+        try:
+            reply = self.link.request(system["address"], system["faults"])
+            read = self._fault_records if system["faults"] == "17FF00" else self._fault_flags
+            result["faults"] = read(system, ecu, reply)
+        except EcuError as error:
+            result["error"] = str(error)
+        return result
+
+    def _identify(self, address):
+        """(definition to use, whether it is for this version, the version as text)"""
+        system = BY_ADDRESS[address]
+        try:
+            identity = read_identity(self.link.request(address, "2180"))
+        except NoAnswer:
+            raise
+        except EcuError:
+            return self.ecus[address], False, ""  # it answers, but does not say what it is
+        found = match(self.library.index, address, identity) if self.library else None
+        if found is None or found[0] not in {system["file"], *OTHER_FILES.get(address, ())}:
+            return self.ecus[address], False, str(identity)
+        ecu = self.ecus[address] if found[0] == system["file"] else self.library.get(found[0])
+        return ecu, True, str(identity)
+
+    def read_unit(self, address):
+        """Is this control unit in the car, which version is it, and does it remember faults?"""
+        system = BY_ADDRESS[address]
+        result = {"address": address, "name": system["name"], "present": False, "known": False, "version": "",
+                  "faults": [], "error": None}
+        try:
+            ecu, known, version = self._identify(address)
+        except NoAnswer:
+            return result
+        found = self._read_faults(system, ecu)
+        return {**result, "present": True, "known": known, "version": version,
+                "faults": found["faults"], "error": found["error"]}
+
+    def read_values(self, address):
+        """Everything the control unit reports, as it is described in the database."""
+        ecu, known, version = self._identify(address)
+        groups, titles = [], FRAMES.get(address, {})
+        commands = {r.command for r in ecu.requests.values() if r.positions} & ALLOWED_REQUESTS[address]
+        # What has a Bulgarian name comes first
+        for command in sorted(commands - {"17FF00"}, key=lambda c: (list(titles).index(c) if c in titles else 99, c)):
+            request = ecu.find(command)
+            group = {"command": command, "title": titles.get(command), "original": request.name, "values": [], "error": None}
+            groups.append(group)
             try:
-                reply = self.link.request(system["address"], system["faults"])
-                read = self._fault_records if system["faults"] == "17FF00" else self._fault_flags
-                result["faults"] = read(system, reply)
+                reply = self.link.request(address, command)
             except EcuError as error:
-                result["error"] = str(error)
-            systems.append(result)
+                group["error"] = str(error)
+                continue
+            order = sorted(request.positions.items(), key=lambda p: (p[1].firstbyte, p[1].bitoffset))
+            group["values"] = [_shown(ecu, address, request, name, reply) for name, _ in order]
+        return {"address": address, "name": BY_ADDRESS[address]["name"], "known": known, "version": version,
+                "groups": groups}
+
+    def read_faults(self):
+        return self.health_check(USUAL)
+
+    def health_check(self, systems=MAIN):
+        systems = [self._read_faults(system, self.ecus[system["address"]]) for system in systems]
         try:
             vin, vin_error = self.read_vin(), None
         except EcuError as error:
             vin, vin_error = None, str(error)
-        return {"systems": systems, "vin": vin, "vin_error": vin_error, "not_covered": list(NOT_COVERED)}
+        return {"systems": systems, "vin": vin, "vin_error": vin_error}
 
-    def _fault_records(self, system, reply):
+    def _fault_records(self, system, ecu, reply):
         """Service 17: a count, then three bytes per fault."""
-        ecu = self.ecus[system["address"]]
         request = ecu.find(system["faults"])
         data = bytes.fromhex(reply)
         if len(data) < 2 or len(data) < 2 + 3 * data[1]:
             # Never show a cut-off list as if it were the whole one
             raise EcuError("Непълен списък с грешки")
         lists = ecu.values["FirstDTC"].lists
-        present_key = "Current Failure" if "Current Failure" in request.positions else "Present Failure"
+        present_key = next(key for key in PRESENT if key in request.positions)
         faults = []
         for index in range(data[1]):
             record = data[2 + 3 * index:5 + 3 * index]
             frame = (data[:2] + record).hex()
             code = record[0] << 8 | record[1]
-            present = ecu.text(request, present_key, frame)
-            faults.append(_fault(lists.get(code, f"Код {code:04X}"), f"{code:04X}", present == "Yes"))
+            present = ecu.raw(request, present_key, frame) == 1
+            faults.append(_fault(lists.get(code, f"Код {code:04X}"), f"{code:04X}", present))
         return faults
 
-    def _fault_flags(self, system, reply):
-        """UCH: one bit per fault, present faults first and their stored copies from byte 22."""
-        ecu = self.ecus[system["address"]]
+    def _fault_flags(self, system, ecu, reply):
+        """One bit per fault. Present faults and their stored copies have separate bits."""
+        listed = FLAG_FAULTS.get(system["address"])
         request = ecu.find(system["faults"])
         if len(reply) // 2 < request.minbytes:
             raise EcuError("Непълен списък с грешки")
         faults = {}
         for name, position in request.positions.items():
-            if ecu.values[name].bitscount != 1 or "faut" not in name:
+            if ecu.values[name].bitscount != 1 or (name not in listed if listed else "faut" not in name):
                 continue
-            if ecu.text(request, name, reply) == "1":
-                present = position.firstbyte < 22
+            if ecu.raw(request, name, reply) == 1:
+                # UCH: the stored copies start at byte 22. The others say it in the name
+                present = not is_stored(name) if listed else position.firstbyte < 22
                 fault = _fault(name.strip(), None, present)
                 # The same fault is usually flagged as both present and stored
                 known = faults.get(fault["name"])
@@ -252,6 +324,24 @@ class Vehicle:
 
 def _fault(original, code, present):
     return {"name": fault_name(original), "original": original, "code": code, "present": present}
+
+
+def _shown(ecu, address, request, name, reply):
+    """One line of the page with all values."""
+    value, text = ecu.values[name], ecu.text(request, name, reply)
+    if text is None:
+        shown = None
+    elif value.bytesascii:
+        shown = "".join(c for c in text if c.isprintable()).strip()
+    elif value.scaled:
+        shown = f"{float(text):.3f}".rstrip("0").rstrip(".") if "." in text and not value.format else text
+    elif ecu.raw(request, name, reply) in value.lists:
+        shown = text_name(text)
+    else:
+        shown = "0x" + text.upper()  # the database does not say what the number means
+    original = name.strip()
+    return {"name": VALUES.get(address, {}).get(name), "original": original, "value": shown,
+            "unit": UNITS.get(value.unit.lower(), value.unit) if value.scaled else ""}
 
 
 def relabel(health):

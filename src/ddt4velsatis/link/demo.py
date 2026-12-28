@@ -5,8 +5,20 @@ import time
 from ddt4velsatis.link.readonly import ALLOWED_REQUESTS
 
 DEMO_VIN = "VF1DEM00000000000"
-# An EDC15C, version B200
-DEMO_IDENTITY = "61800000000000" + "18" + b"037 ".hex() + "00000000" + "00CB" + "B200" + "000000000000"
+
+
+def _identity(diagnostic, supplier, software, version):
+    return f"61800000000000{diagnostic:02X}{supplier.ljust(4).encode('ascii').hex()}00000000{software}{version}000000000000"
+
+
+DEMO_IDENTITY = _identity(24, "037", "00CB", "B200")  # an EDC15C
+# The control units of the simulated car. Those not listed do not answer
+IDENTITIES = {
+    "7A": DEMO_IDENTITY, "01": _identity(8, "368", "1027", "0081"), "2C": _identity(36, "219", "0104", "0000"),
+    "26": _identity(8, "021", "0006", "0001"), "29": _identity(5, "189", "0010", "0000"),
+    "51": _identity(12, "020", "0711", "3654"), "08": _identity(4, "021", "0003", "0005"),
+    "0D": _identity(0, "AFJ", "B303", "0005"),
+}
 SCENARIOS = {
     "healthy": "Изправен, загрял двигател",
     "cold": "Студен старт",
@@ -15,6 +27,7 @@ SCENARIOS = {
     "injector": "Неравномерна дюза",
     "egr": "Заял EGR клапан",
     "wheel": "Повреден ABS сензор",
+    "comfort": "Климатик, гуми и ръчна спирачка",
 }
 # (address, fault code): present now?
 FAULTS = {
@@ -23,9 +36,16 @@ FAULTS = {
     "injector": {("7A", 6203): True, ("7A", 6192): False},
     "egr": {("7A", 6164): True},
     "wheel": {("01", 20533): True},
+    "comfort": {("0D", 20851): False},
 }
 INJECTOR_CODES = ("DEMO1A", "DEMO2B", "DEMO3C", "DEMO4D")
-UCH_FLAGS = {"charging": ("Défaut feu stop gauche", "    Défaut mémo. feu stop gauche")}
+# Units with one bit per fault: (scenario, address, request) -> the bits that are set
+FLAGS = {
+    ("charging", "26", "2194"): ("Défaut feu stop gauche", "    Défaut mémo. feu stop gauche"),
+    ("comfort", "29", "21C0"): ("CO présent sonde évapo", "CO mémo sonde évapo", "panne mémo défaut charge fréon"),
+    ("comfort", "51", "21C0"): ("Jauge carburant co memo",),
+    ("comfort", "08", "2196"): ("FlagCapteurManquant_ARG", "FlagMémoCapteurManquant_ARG"),
+}
 
 # Speed (km/h) through a two-minute drive that repeats
 DRIVE = ((0, 0), (14, 0), (24, 45), (28, 47), (42, 90), (62, 92), (72, 125), (88, 122), (110, 0), (120, 0))
@@ -148,7 +168,45 @@ class DemoTransport:
                            "Km parcourus avec panne " + slot: 126 if present else 12})
         return values
 
+    def comfort(self, address, t):
+        """Climate, dashboard, tyres and parking brake."""
+        speed, rpm, load = driving_at(t)
+        missing = self.scenario == "comfort"
+        if address == "29":
+            blower = 42 + 4 * math.sin(t / 9)
+            return {
+                "Tension Alimentation": 14.1, "Température évaporateur": 5 + math.sin(t / 12), "Pression Fréon": 12.5,
+                "Régime Moteur": rpm, "Info PA": 900, "Mesure vitesse GMV": blower, "Consigne PWM GMV habitacle": blower,
+                "Température Eau": 88, "Température intérieure": 22, "Température extérieure": 12, "Vitesse véhicule": speed,
+                "Ensoleillement": 210, "Toxicité CO": 4, "Toxicité NO": 6, "Humidité": 41,
+                "Pilotage cylindrée compresseur": 55, "Position volet mixage gauche": 35, "Position volet mixage droit": 38,
+                "Position volet distribution dégi": 0, "Position volet pieds-ventil": 60, "Vitesse pulseur arrière X73": 20,
+                "Tension OV Rhéostaté": 9, "Pilotage éclairage leds": 70, "Présence +12V APC": 1, "Présence +12V ACC": 1,
+                "Présence +12V BATT": 1, "Etat cde COMP": 1, "Etat Mode AUTO": 1, "Etat Mode AC": 1, "Moteur tournant": 1,
+                "Etat interdiction INJ": 1, "Etat GMV injection": 1, "1er enclenchement compresseur": 1,
+                "Recopie mixage gauche": 1.8, "Recopie mixage droit": 1.9,
+            }
+        if address == "51":
+            return {"APC": 1, "Régime moteur seuil 400 tr min": 1, "Vitesse véhicule seuil 15 km h": int(speed > 15),
+                    "Type de véhicule": 16, "Unité  de pression pneus": 0, "Présence ACC": 85}
+        if address == "08":
+            values = {"Etat témoin SSPP": 2 if missing else 0, "Etat Portes": 1, "+APC": 1, "Vitesse véhicule": speed,
+                      "Buzzer": 1}
+            for wheel, pressure in enumerate((2.3, 2.3, 2.1, 0 if missing else 2.1), 1):
+                values[f"Pression roue{wheel}"] = pressure
+                values[f"Status roue {wheel}"] = 7
+            if missing:
+                values.update({"Etat roue 4": 1, "Status roue 4": 4})
+            return values
+        if address == "0D":
+            return {"Tension batterie": 14.1, "Vitesse véhicule": speed, "Vitesse roue arrière gauche": speed,
+                    "Vitesse roue arrière droite": speed, "IgnitionSwitch +APC": 1, "Etat moteur": 1, "Régime moteur": rpm,
+                    "FPA Motor activations since fabrication": 18240, "MeanEffectiveTorque": 20 * load}
+        return {}
+
     def request(self, address, command):
+        if address not in IDENTITIES:
+            return ""
         if command not in ALLOWED_REQUESTS.get(address, ()):
             return "7F" + command[:2] + "11"
         if command == "17FF00":
@@ -159,7 +217,7 @@ class DemoTransport:
                 reply += code.to_bytes(2, "big") + bytes([0x60 if present else 0x40])
             return reply.hex()
         if command == "2180":
-            return DEMO_IDENTITY
+            return IDENTITIES[address]
         if command == "2181":
             return "6181" + DEMO_VIN.encode("ascii").hex() + "0000"
 
@@ -168,8 +226,10 @@ class DemoTransport:
         length = max([definition.minbytes] + [p.firstbyte for p in definition.positions.values()])
         frame = bytearray(length)
         frame[0], frame[1] = 0x61, int(command[2:4], 16)
-        if command == "2194":
-            values = {name: 1 for name in UCH_FLAGS.get(self.scenario, ())}
+        if (self.scenario, address, command) in FLAGS:
+            values = {name: 1 for name in FLAGS[self.scenario, address, command]}
+        elif address not in ("7A", "01"):
+            values = self.comfort(address, self.clock() - self.started)
         elif command == "21A0":
             values = self.history()
         elif command == "21DA00":

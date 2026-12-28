@@ -29,10 +29,10 @@ class Connection:
     """States: demo, connecting, connected, lost (trying again), none."""
     idle, retry, probe = 3, 3, 1.5  # seconds
 
-    def __init__(self, ecus, index, demo, settings, log_folder, opener=open_port):
-        self.ecus, self.index, self.settings, self.log_folder, self.opener = ecus, index, settings, log_folder, opener
+    def __init__(self, ecus, library, demo, settings, log_folder, opener=open_port):
+        self.ecus, self.library, self.settings, self.log_folder, self.opener = ecus, library, settings, log_folder, opener
         self.demo = demo
-        self._demo_vehicle = Vehicle(ReadOnlyLink(demo), ecus)
+        self._demo_vehicle = Vehicle(ReadOnlyLink(demo), ecus, library)
         self._lock = threading.Lock()
         self._thread, self._stop = None, threading.Event()
         self._reset("demo")
@@ -186,15 +186,15 @@ class Connection:
 
             begin(4)
             identity = read_identity(reply)
-            found = match(self.index, ENGINE, identity)
+            found = match(self.library.index, ENGINE, identity)
             if found is None or found[0] not in ENGINE_FILES:
                 raise Failed(f"Блокът на двигателя не е от познатите за 2.2 dCi ({identity}). "
                              "Данните не се четат, защото стойностите може да са грешни.")
             name, exact = found
-            done(f"{self.index[name]['ecuname']} ({identity}){'' if exact else ', най-близката позната версия'}")
+            done(f"{self.library.index[name]['ecuname']} ({identity}){'' if exact else ', най-близката позната версия'}")
 
             begin(5)
-            vehicle = Vehicle(link, self.ecus)
+            vehicle = Vehicle(link, self.ecus, self.library)
             try:
                 done(vehicle.read_vin())
             except EcuError as error:

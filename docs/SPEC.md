@@ -1,6 +1,6 @@
 # ddt4velsatis: specification
 
-Status: approved 28 December 2026. Steps 0 to 4 are done; step 5, the first real connection, is next.
+Status: approved 28 December 2026. Steps 0 to 4 are done. Without the car, step 7 and most of step 8 are also built: the control units page, the all-values view and the Windows start file. Steps 5 and 6, and confirming step 7, need the car and an adapter. Fault clearing waits for them.
 
 ## 1. Goal
 
@@ -67,7 +67,7 @@ We make a small `velsatis.zip` from them. It stays on this computer and out of g
 | Кодове за грешки | Exists, demo only |
 | Пробег и дюзи | Exists, demo only |
 | Записи | Exists, with CSV export |
-| **Блокове** (control units found in the car) | **New** |
+| **Блокове** (control units found in the car, and all their values) | Exists, demo only |
 
 ### What we take from the old interface
 
@@ -133,6 +133,7 @@ src/ddt4velsatis/
     identify.py       which control unit and version is this
     vehicle.py        what each page reads
     labels.py         Bulgarian fault names
+    value_labels.py   Bulgarian names for the all-values view
   recording/          recorder, logs, analysis, CSV
   web/
     server.py
@@ -207,4 +208,5 @@ Not touched without asking: `ecu.zip`, `ecus/`, and your recordings in `json/das
 - Whether your adapter handles the K-line. Many cheap ELM327 copies do not. **Testing it now with the original app would remove the biggest risk.**
 - Which engine control unit version the car has. All five likely versions use the same layout for the values we read.
 - How often live data will refresh. The live page needs six requests per reading; we measure this in step 5 and, if it is slow, read temperatures less often than pressure.
-- Which codes the climate, dashboard, tyre and parking-brake units use for faults. Their files have no standard fault-reading request, except the parking brake.
+- Whether the climate, dashboard and tyre units report faults as we read them. They have no standard fault request, so the app reads their fault bits from status frames (`21C0`, `2196`).
+- Which wheel the tyre unit calls 1, 2, 3 and 4. The app shows its numbers.

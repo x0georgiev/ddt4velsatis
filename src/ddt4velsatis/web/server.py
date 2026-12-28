@@ -6,10 +6,11 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ddt4velsatis.car.vehicle import EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
+from ddt4velsatis.car.vehicle import BY_ADDRESS, EGR_SIGNALS, EXTRA, SIGNALS, WHEEL_SIGNALS, relabel
 from ddt4velsatis.link.adapter import AdapterLost, list_ports, wifi_address
 from ddt4velsatis.link.connection import MESSAGES, NotConnected
 from ddt4velsatis.link.demo import SCENARIOS
+from ddt4velsatis.link.readonly import EcuError
 from ddt4velsatis.recording.analysis import analyse
 from ddt4velsatis.recording.recorder import Busy, Recorder
 
@@ -22,7 +23,8 @@ FILES = {
 MAX_BODY = 4096
 MAX_SECONDS = 2 * 60 * 60
 PAGES = {"/api/live": "read_live", "/api/egr": "read_egr", "/api/wheels": "read_wheels",
-         "/api/history": "read_history", "/api/faults": "health_check"}
+         "/api/history": "read_history", "/api/faults": "read_faults"}
+UNITS = "/api/units/"
 SHARED = ("read_live", "read_egr", "read_wheels")
 
 
@@ -42,15 +44,16 @@ class WebServer(ThreadingHTTPServer):
         self._latest = {}
         super().__init__(("127.0.0.1", port), Handler)
 
-    def read(self, name):
+    def read(self, name, *details):
         """Read one page's data. The car answers one question at a time, so open tabs share the readings."""
         with self._reading:
             vehicle = self.connection.vehicle
             known = self._latest.get(name)
             if name in SHARED and known and known[0] is vehicle and time.monotonic() - known[1] < 0.5:
                 return known[2]
-            data = getattr(vehicle, name)()
-            self._latest[name] = vehicle, time.monotonic(), data
+            data = getattr(vehicle, name)(*details)
+            if name in SHARED:
+                self._latest[name] = vehicle, time.monotonic(), data
             return data
 
     def forget(self):
@@ -94,12 +97,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"scenarios": SCENARIOS, "scenario": server.connection.demo.scenario,
                                     "signals": [public(s) for s in SIGNALS],
                                     "other_signals": [public(s) for s in EGR_SIGNALS + WHEEL_SIGNALS + EXTRA],
+                                    "units": [{"address": a, "name": s["name"]} for a, s in BY_ADDRESS.items()],
                                     "folder": str(server.store.folder)})
         if self.path == "/api/status":
             return self.reply(200, server.status())
         if self.path == "/api/ports":
             return self.reply(200, {"ports": list_ports(), "last": server.connection.settings.get("address")})
-        if self.path in PAGES:
+        reading = self.reading()
+        if reading:
             if server.recorder.active:
                 if self.path == "/api/live":
                     # Share the readings of the recording: the car is asked only once
@@ -107,9 +112,11 @@ class Handler(BaseHTTPRequestHandler):
                 # Other requests between two readings would leave gaps in the log
                 return self.reply(409, {"error": "Докато тече запис, тази страница не се чете, за да няма прекъсвания в записа."})
             try:
-                return self.reply(200, server.read(PAGES[self.path]))
+                return self.reply(200, server.read(*reading))
             except NotConnected as error:
                 return self.reply(409, {"error": str(error)})
+            except EcuError as error:
+                return self.reply(409, {"error": f"Блокът не може да се прочете: {error}"})
             except AdapterLost:
                 return self.reply(409, {"error": MESSAGES["lost"]})
         if self.path == "/api/logs":
@@ -123,6 +130,15 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, ValueError):
                 pass
         self.reply(404, {"error": "Не е намерено"})
+
+    def reading(self):
+        """What this path reads from the car, as arguments for WebServer.read, or None."""
+        if self.path in PAGES:
+            return (PAGES[self.path],)
+        address, _, page = self.path[len(UNITS):].partition("/")
+        if self.path.startswith(UNITS) and address in BY_ADDRESS and page in ("", "values"):
+            return "read_values" if page else "read_unit", address
+        return None
 
     @staticmethod
     def summary(log):

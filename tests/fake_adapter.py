@@ -1,4 +1,5 @@
 """A simulated ELM327 with control units behind it. Stands in for serial.Serial."""
+from ddt4velsatis.link.demo import IDENTITIES
 
 
 class FakeAdapter:
@@ -87,4 +88,4 @@ class FakeAdapter:
 
     def _reachable(self):
         return not self.ignition_off and (self.address in self.units or
-                                          self.car is not None and self.address in ("7A", "01", "2C", "26"))
+                                          self.car is not None and self.address in IDENTITIES)

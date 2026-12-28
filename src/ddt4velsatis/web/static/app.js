@@ -29,7 +29,7 @@ const REASONS = { finished: "Завършен", stopped: "Спрян ръчно"
 const STEP = { waiting: "–", running: "Проверява се…", ok: "Готово", failed: "Неуспешно" };
 const LIVE_SECONDS = 300, GAP = 3.5;
 
-let info, signals, page = "", live = {}, generation = 0, faults = null;
+let info, signals, page = "", live = {}, generation = 0, faults = null, units = {};
 let status = { recording: null, last: null, connection: { state: "demo", mode: "demo", steps: [] } }, shown = "", dismissed = null, logCharts = null;
 
 function el(tag, props = {}, ...children) {
@@ -268,12 +268,13 @@ class LivePage {
 /* Connection */
 
 function clearData(note) {
-  generation++; faults = null;
+  generation++; faults = null; units = {};
   for (const item of Object.values(live)) { item.samples = []; item.draw(); }
   $("history-result").replaceChildren();
   $("faults-csv").disabled = true;
-  $("faults-status").textContent = $("history-status").textContent = note;
-  drawFaults();
+  $("faults-status").textContent = $("history-status").textContent = $("units-status").textContent = note;
+  drawFaults(); drawUnits();
+  if (page === "units") route();
 }
 
 function drawConnection() {
@@ -388,7 +389,7 @@ function drawFaults() {
   input.addEventListener("input", compare);
   compare();
   $("faults-result").replaceChildren(faultTable(faults),
-    el("p", { className: "note" }, `Все още не се четат: ${faults.not_covered.join(", ").toLowerCase()}.`),
+    el("p", { className: "note" }, "Блоковете, които зависят от оборудването, например автоматична скоростна кутия или ксенонови фарове, са в страницата ", el("a", { href: "#units" }, "Блокове"), "."),
     el("h2", {}, "VIN в управляващия блок на двигателя"),
     el("div", { className: "vin" }, el("span", {}, faults.vin || "Няма данни"), el("label", {}, "Вашият VIN", input)), verdict);
 }
@@ -417,6 +418,100 @@ function exportFaults() {
   download("kodove-greshki.csv", [["Система", "Код", "Грешка", "Френско име", "Състояние"], ...faults.systems.flatMap((s) =>
     s.error ? [[s.name, "", `Не може да се прочете: ${s.error}`, "", "Неизвестно"]] :
       s.faults.map((f) => [s.name, f.code, f.name, f.original, f.present ? "Активна" : "Запаметена"]))]);
+}
+
+/* Control units */
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function unitFaults(unit) {
+  if (unit.error) return `Не могат да се прочетат: ${unit.error}`;
+  const active = unit.faults.filter((f) => f.present), stored = unit.faults.filter((f) => !f.present);
+  if (!unit.faults.length) return "Няма";
+  return el("td", {}, ...[...active, ...stored].map((f) => el("div", { className: f.present ? "red" : "" },
+    `${f.code ? `${f.code} ` : ""}${f.name} (${f.present ? "активна" : "запаметена"})`)));
+}
+
+function drawUnits() {
+  $("units-result").replaceChildren(table(["Блок", "Състояние", "Грешки", ""], info.units.map(({ address, name }) => {
+    const unit = units[address] || {};
+    const version = !unit.present ? null : !unit.version ? "Не съобщава версията си" : `${unit.version}${unit.known ? "" : " – непозната версия"}`;
+    return [el("td", {}, name, version ? el("small", {}, version) : null), el("td", { className: "nowrap" }, unit.reading ? "Проверява се…" : unit.present === undefined ? "–" : unit.present ? "Отговаря" : "Не отговаря"),
+      unit.present ? unitFaults(unit) : "",
+      unit.present ? el("a", { href: `#units/${address}` }, "Стойности") : ""];
+  })));
+}
+
+async function scan() {
+  const mine = generation;
+  units = {};
+  $("scan").disabled = true;
+  problem(null);
+  try {
+    for (const [i, { address }] of info.units.entries()) {
+      units[address] = { reading: true };
+      $("units-status").textContent = `Проверка на блок ${i + 1} от ${info.units.length}…`;
+      drawUnits();
+      const unit = await api(`/api/units/${address}`);
+      if (mine !== generation) return;
+      units[address] = unit;
+      if (page !== "units") { // the car answers one question at a time: leave it to the open page
+        $("units-status").textContent = "Проверката е прекъсната, защото отворихте друга страница.";
+        return;
+      }
+    }
+    const found = Object.values(units).filter((u) => u.present);
+    const count = found.reduce((sum, u) => sum + u.faults.length, 0);
+    $("units-status").textContent = `${plural(found.length, "блок отговаря", "блока отговарят")}, ${plural(count, "грешка", "грешки")}. Проверени в ${new Date().toLocaleTimeString("bg-BG")}`;
+  } catch (error) {
+    if (mine !== generation) return;
+    problem(error);
+    for (const [address, unit] of Object.entries(units)) if (unit.reading) delete units[address];
+    $("units-status").textContent = "Проверката е прекъсната.";
+  } finally {
+    $("scan").disabled = false;
+    drawUnits();
+  }
+}
+
+async function showUnit(address) {
+  const { name } = info.units.find((u) => u.address === address), mine = generation;
+  const again = el("button", { className: "primary", disabled: true }, "Прочети отново"), csv = el("button", { disabled: true }, "Експорт в CSV");
+  const filter = el("input", { type: "search", ariaLabel: "Търсене", placeholder: "Търсене", autocomplete: "off" });
+  const note = el("p", { className: "note" }, "Четене…"), result = el("div", {});
+  again.addEventListener("click", () => showUnit(address));
+  $("unit").replaceChildren(el("p", {}, el("a", { href: "#units" }, "Всички блокове")),
+    el("div", { className: "title" }, el("h1", {}, name), el("div", { className: "actions" }, filter, csv, again)), note, result);
+  const current = () => mine === generation && location.hash === `#units/${address}` && note.isConnected;
+  try {
+    const unit = await api(`/api/units/${address}/values`);
+    if (!current()) return;
+    problem(null);
+    const shown = (v) => v.value === null ? "–" : `${v.value}${v.unit ? ` ${v.unit}` : ""}`;
+    const draw = () => {
+      const text = filter.value.trim().toLowerCase();
+      const groups = unit.groups.map((g) => ({ ...g, values: g.values.filter((v) => `${v.name || ""} ${v.original}`.toLowerCase().includes(text)) }))
+        .filter((g) => g.values.length || (!text && g.error));
+      result.replaceChildren(...groups.flatMap((g) => [el("h2", {}, g.title || `Заявка ${g.command}`, " ", el("small", {}, g.title ? g.command : "")),
+        g.error ? el("p", { className: "note" }, `Не може да се прочете: ${g.error}`) :
+          table(["Стойност", "Прочетено"], g.values.map((v) => [
+            v.name ? el("td", {}, v.name, el("small", { lang: "fr" }, v.original)) : el("td", { lang: "fr" }, v.original), shown(v)]))]));
+      if (!groups.length) result.replaceChildren(el("p", {}, "Няма такава стойност."));
+    };
+    draw();
+    filter.addEventListener("input", draw);
+    csv.addEventListener("click", () => download(`vel-satis-blok-${address}.csv`, [["Заявка", "Стойност", "Френско име", "Прочетено", "Единица"],
+      ...unit.groups.flatMap((g) => g.values.map((v) => [g.command, v.name || v.original, v.original, v.value, v.unit]))]));
+    csv.disabled = false;
+    note.textContent = `Версия: ${unit.version || "не я съобщава"}. Стойности като 0x1F са без описание в базата данни. Прочетени в ${new Date().toLocaleTimeString("bg-BG")}`;
+    if (!unit.known) note.after(el("p", { className: "red" }, "Тази версия на блока не е в базата данни. Стойностите може да са грешни."));
+  } catch (error) {
+    if (!current()) return;
+    problem(error);
+    note.textContent = "Стойностите не могат да бъдат прочетени.";
+  } finally {
+    again.disabled = false;
+  }
 }
 
 /* Mileage and injectors */
@@ -518,7 +613,7 @@ async function showLog(id) {
 
 async function route() {
   const [name, id] = location.hash.slice(1).split("/");
-  const next = ["connection", "monitor", "egr", "wheels", "faults", "history", "logs"].includes(name) ? name : "monitor";
+  const next = ["connection", "monitor", "egr", "wheels", "faults", "units", "history", "logs"].includes(name) ? name : "monitor";
   if (next !== page) problem(null);
   page = next;
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== page;
@@ -526,6 +621,13 @@ async function route() {
     link.hash === `#${page}` ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
   if (live[page]) { live[page].draw(); live[page].read(); }
   if (page === "connection") readPorts();
+  if (page === "units") {
+    const one = info.units.some((u) => u.address === id);
+    $("units-list").hidden = one;
+    $("unit").hidden = !one;
+    if (one) showUnit(id);
+    else { problem(null); drawUnits(); }
+  }
   if (page === "logs") {
     try { await (id ? showLog(id) : showLogs()); } catch (error) { $("logs").replaceChildren(el("a", { href: "#logs" }, "Всички записи")); problem(error); }
   }
@@ -567,6 +669,7 @@ async function start() {
     } catch (error) { problem(error); }
   });
   $("read-history").addEventListener("click", readHistory);
+  $("scan").addEventListener("click", scan);
   $("read-faults").addEventListener("click", readFaults);
   $("faults-csv").addEventListener("click", exportFaults);
   addEventListener("hashchange", () => { $("full").close(); scrollTo(0, 0); route(); });

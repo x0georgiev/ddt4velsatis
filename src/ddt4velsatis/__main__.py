@@ -6,7 +6,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from ddt4velsatis.car.definitions import load_definitions, load_index
+from ddt4velsatis.car.definitions import Library, load_definitions
 from ddt4velsatis.car.vehicle import DEFINITION_FILES
 from ddt4velsatis.link.connection import Connection
 from ddt4velsatis.link.demo import DemoTransport
@@ -51,7 +51,7 @@ def main(argv=None):
                  + ", ".join(dict.fromkeys(str(p.resolve()) for p in places)))
 
     ecus = load_definitions(database, DEFINITION_FILES)
-    connection = Connection(ecus, load_index(database), DemoTransport(ecus),
+    connection = Connection(ecus, Library(database), DemoTransport(ecus),
                             Settings(data_folder() / "settings.json"), log_folder())
     store = LogStore(args.logs or recordings_folder())
     try:

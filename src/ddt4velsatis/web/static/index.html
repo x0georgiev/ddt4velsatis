@@ -17,6 +17,7 @@
     <a href="#egr">EGR и педал</a>
     <a href="#wheels">Колела</a>
     <a href="#faults">Кодове за грешки</a>
+    <a href="#units">Блокове</a>
     <a href="#history">Пробег и дюзи</a>
     <a href="#logs">Записи</a>
   </nav>
@@ -96,6 +97,19 @@
     </div>
     <p id="faults-status" class="note">Чете грешките, записани в управляващите блокове. Нищо не се изтрива и не се променя.</p>
     <div id="faults-result"></div>
+  </section>
+
+  <section id="units" hidden>
+    <div id="units-list">
+      <div class="title">
+        <h1>Управляващи блокове</h1>
+        <button id="scan" class="primary">Провери блоковете</button>
+      </div>
+      <p id="units-status" class="note">Пита всеки блок дали отговаря, коя версия е и има ли запаметени грешки. Нищо не се изтрива и не се променя.</p>
+      <div id="units-result"></div>
+      <p class="note">Блок, който не отговаря, може просто да не е монтиран във вашия автомобил.</p>
+    </div>
+    <div id="unit" hidden></div>
   </section>
 
   <section id="history" hidden>
