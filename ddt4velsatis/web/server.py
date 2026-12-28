@@ -25,6 +25,8 @@ STATIC = Path(__file__).resolve().parent / "static"
 FILES = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/language.js": ("language.js", "text/javascript"),
+    "/english.js": ("english.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
 MAX_BODY = 4096

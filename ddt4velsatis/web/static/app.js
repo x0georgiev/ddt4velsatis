@@ -85,7 +85,7 @@ function table(headings, rows, numeric = []) {
 
 function download(name, rows) {
   const quote = (v) => /[",\n]/.test(v) ? `"${String(v).replaceAll('"', '""')}"` : v;
-  const text = "\ufeff" + rows.map((r) => r.map((v) => quote(v ?? "")).join(",")).join("\r\n");
+  const text = "\ufeff" + rows.map((r) => r.map((v) => quote(t(v ?? ""))).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
   el("a", { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -236,7 +236,7 @@ class LivePage {
       $(`v-${key}`).className = stack.alerts[key] ? "red" : "";
     }
     const text = warnings.map((w) => `${signals[w.signal].label}: ${w.text}`).join(". ");
-    if ($("warnings").textContent !== text) $("warnings").textContent = text; // read aloud by screen readers, only on changes
+    if ($("warnings").dataset.text !== text) $("warnings").textContent = $("warnings").dataset.text = text; // read aloud by screen readers, only on changes
   }
 
   async read() {
@@ -415,7 +415,7 @@ async function readFaults() {
 }
 
 function exportFaults() {
-  download("kodove-greshki.csv", [["Система", "Код", "Грешка", "Френско име", "Състояние"], ...faults.systems.flatMap((s) =>
+  download(language === "en" ? "fault-codes.csv" : "kodove-greshki.csv", [["Система", "Код", "Грешка", "Френско име", "Състояние"], ...faults.systems.flatMap((s) =>
     s.error ? [[s.name, "", `Не може да се прочете: ${s.error}`, "", "Неизвестно"]] :
       s.faults.map((f) => [s.name, f.code, f.name, f.original, f.present ? "Активна" : "Запаметена"]))]);
 }
@@ -490,7 +490,7 @@ async function showUnit(address) {
     const shown = (v) => v.value === null ? "–" : `${v.value}${v.unit ? ` ${v.unit}` : ""}`;
     const draw = () => {
       const text = filter.value.trim().toLowerCase();
-      const groups = unit.groups.map((g) => ({ ...g, values: g.values.filter((v) => `${v.name || ""} ${v.original}`.toLowerCase().includes(text)) }))
+      const groups = unit.groups.map((g) => ({ ...g, values: g.values.filter((v) => `${v.name || ""} ${t(v.name || "")} ${v.original}`.toLowerCase().includes(text)) }))
         .filter((g) => g.values.length || (!text && g.error));
       result.replaceChildren(...groups.flatMap((g) => [el("h2", {}, g.title || `Заявка ${g.command}`, " ", el("small", {}, g.title ? g.command : "")),
         g.error ? el("p", { className: "note" }, `Не може да се прочете: ${g.error}`) :
@@ -500,7 +500,7 @@ async function showUnit(address) {
     };
     draw();
     filter.addEventListener("input", draw);
-    csv.addEventListener("click", () => download(`vel-satis-blok-${address}.csv`, [["Заявка", "Стойност", "Френско име", "Прочетено", "Единица"],
+    csv.addEventListener("click", () => download(`vel-satis-${language === "en" ? "unit" : "blok"}-${address}.csv`, [["Заявка", "Стойност", "Френско име", "Прочетено", "Единица"],
       ...unit.groups.flatMap((g) => g.values.map((v) => [g.command, v.name || v.original, v.original, v.value, v.unit]))]));
     csv.disabled = false;
     note.textContent = `Версия: ${unit.version || "не я съобщава"}. Стойности като 0x1F са без описание в базата данни. Прочетени в ${new Date().toLocaleTimeString("bg-BG")}`;

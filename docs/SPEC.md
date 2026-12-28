@@ -6,7 +6,8 @@ Status: approved 28 December 2026. Steps 0 to 4 are done. Without the car, step 
 
 Turn this copy of DDT4All into **ddt4velsatis**: a small diagnostics app for one car, a Renault Vel Satis (X73), 2003, 2.2 dCi, 150 PS.
 
-- One interface: the web pages we already started, in Bulgarian. The old PyQt interface goes.
+- One interface: the web pages we already started, in Bulgarian, with an English
+  translation chosen at the top right. The old PyQt interface goes.
 - It connects to the real car through an ELM327-type adapter. Demo mode stays.
 - It contains only code, packages and data that this car needs.
 - DDT4All and its authors stay clearly credited, and the licence stays GPL-3.0-or-later.

@@ -408,7 +408,7 @@ def call(server, method, path, body=None, **headers):
 
 def test_server(server):
     assert server.server_address[0] == "127.0.0.1"
-    for path in ("/", "/app.js", "/style.css", "/api/info", "/api/logs", "/api/status", "/api/live", "/api/faults",
+    for path in ("/", "/app.js", "/language.js", "/english.js", "/style.css", "/api/info", "/api/logs", "/api/status", "/api/live", "/api/faults",
                  "/api/egr", "/api/wheels", "/api/history"):
         assert call(server, "GET", path)[0] == 200
     for path in ("/../server.py", "/api/logs/../../x", "/nope"):
